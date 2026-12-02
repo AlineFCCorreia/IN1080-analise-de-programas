@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+*.pdf
+*.docx
+CLAUDE.md
+resultados/
+_instrumentado/
