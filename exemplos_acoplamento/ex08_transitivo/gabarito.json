@@ -1,0 +1,80 @@
+{
+  "exemplo": "ex08_transitivo",
+  "descricao": "Tramp coupling decomposto em pares diretos",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L23",
+      "para": "sensores.processar",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "sensores.processar:L6",
+      "para": "velocidade.calcular",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": [
+    {
+      "id": "P1",
+      "tipo": "parametro",
+      "var": "valor",
+      "def": "controle.ciclo:L23",
+      "uso": "sensores.processar:L6",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "P2",
+      "tipo": "parametro",
+      "var": "pressao",
+      "def": "sensores.processar:L5",
+      "uso": "velocidade.calcular:L3",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "R1",
+      "tipo": "retorno",
+      "var": "calcular",
+      "def": "velocidade.calcular:L3",
+      "uso": "sensores.processar:L6",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "R2",
+      "tipo": "retorno",
+      "var": "processar",
+      "def": "sensores.processar:L6",
+      "uso": "controle.ciclo:L23",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "nao_esperados": [
+    {
+      "categoria": "erro",
+      "motivo": "sem acoplamento transitivo controle -> velocidade",
+      "tipo": "parametro",
+      "var": "pressao",
+      "def": "controle.ciclo:L23",
+      "uso": "velocidade.calcular:L3"
+    },
+    {
+      "categoria": "erro",
+      "motivo": "sem acoplamento transitivo velocidade -> controle",
+      "tipo": "retorno",
+      "var": "calcular",
+      "def": "velocidade.calcular:L3",
+      "uso": "controle.ciclo:L23"
+    }
+  ]
+}

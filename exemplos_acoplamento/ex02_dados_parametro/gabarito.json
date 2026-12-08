@@ -1,0 +1,72 @@
+{
+  "exemplo": "ex02_dados_parametro",
+  "descricao": "Parâmetro (só o primeiro uso) e retorno; R1 inalcançável",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L15",
+      "para": "velocidade.calcular",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": [
+    {
+      "id": "P1",
+      "tipo": "parametro",
+      "var": "pressao_total",
+      "def": "controle.ciclo:L15",
+      "uso": "velocidade.calcular:L3",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "P2",
+      "tipo": "parametro",
+      "var": "pressao_estatica",
+      "def": "controle.ciclo:L15",
+      "uso": "velocidade.calcular:L3",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "R2",
+      "tipo": "retorno",
+      "var": "calcular",
+      "def": "velocidade.calcular:L5",
+      "uso": "controle.ciclo:L16",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "nao_esperados": [
+    {
+      "categoria": "inviavel",
+      "motivo": "120.0 < 101.3 e sempre falso; R1 inalcancavel a partir da entrada",
+      "tipo": "retorno",
+      "var": "calcular",
+      "def": "velocidade.calcular:L4",
+      "uso": "controle.ciclo:L16"
+    },
+    {
+      "categoria": "ingenuo",
+      "motivo": "so o primeiro uso conta para parametros (U2)",
+      "tipo": "parametro",
+      "var": "pressao_total",
+      "def": "controle.ciclo:L15",
+      "uso": "velocidade.calcular:L5"
+    },
+    {
+      "categoria": "ingenuo",
+      "motivo": "so o primeiro uso conta para parametros (U2)",
+      "tipo": "parametro",
+      "var": "pressao_estatica",
+      "def": "controle.ciclo:L15",
+      "uso": "velocidade.calcular:L5"
+    }
+  ]
+}

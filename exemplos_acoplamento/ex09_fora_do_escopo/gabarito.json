@@ -1,0 +1,96 @@
+{
+  "exemplo": "ex09_fora_do_escopo",
+  "descricao": "Callback e `getattr` (2 pares de controle e 4 de dados fora do escopo)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L20",
+      "para": "sensores.aplicar",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "sensores.aplicar:L3",
+      "para": "velocidade.calcular",
+      "coberto": true,
+      "escopo": "fora"
+    },
+    {
+      "id": "C3",
+      "de": "controle.ciclo:L22",
+      "para": "velocidade.calcular",
+      "coberto": true,
+      "escopo": "fora"
+    }
+  ],
+  "dados": [
+    {
+      "id": "P1",
+      "tipo": "parametro",
+      "var": "funcao",
+      "def": "controle.ciclo:L20",
+      "uso": "sensores.aplicar:L3",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "P2",
+      "tipo": "parametro",
+      "var": "valor",
+      "def": "controle.ciclo:L20",
+      "uso": "sensores.aplicar:L3",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "R1",
+      "tipo": "retorno",
+      "var": "aplicar",
+      "def": "sensores.aplicar:L3",
+      "uso": "controle.ciclo:L20",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "P3",
+      "tipo": "parametro",
+      "var": "pressao",
+      "def": "sensores.aplicar:L2",
+      "uso": "velocidade.calcular:L3",
+      "coberto": true,
+      "escopo": "fora"
+    },
+    {
+      "id": "R2",
+      "tipo": "retorno",
+      "var": "calcular",
+      "def": "velocidade.calcular:L3",
+      "uso": "sensores.aplicar:L3",
+      "coberto": true,
+      "escopo": "fora"
+    },
+    {
+      "id": "P4",
+      "tipo": "parametro",
+      "var": "pressao",
+      "def": "controle.ciclo:L22",
+      "uso": "velocidade.calcular:L3",
+      "coberto": true,
+      "escopo": "fora"
+    },
+    {
+      "id": "R3",
+      "tipo": "retorno",
+      "var": "calcular",
+      "def": "velocidade.calcular:L3",
+      "uso": "controle.ciclo:L22",
+      "coberto": true,
+      "escopo": "fora"
+    }
+  ]
+}

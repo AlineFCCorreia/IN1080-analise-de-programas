@@ -1,0 +1,91 @@
+{
+  "exemplo": "ex05_global_com_dono",
+  "descricao": "Várias definições, um uso; valor inicial que não alcança o uso",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo(100.0, 101.3)",
+    "ciclo(100.0, 0)"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L19",
+      "para": "sensores.ler_sensores",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L20",
+      "para": "velocidade.calcular",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": [
+    {
+      "id": "P1",
+      "tipo": "parametro",
+      "var": "p1",
+      "def": "controle.ciclo:L18",
+      "uso": "sensores.ler_sensores:L10",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "P2",
+      "tipo": "parametro",
+      "var": "p2",
+      "def": "controle.ciclo:L18",
+      "uso": "sensores.ler_sensores:L7",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "P3",
+      "tipo": "parametro",
+      "var": "pressao_total",
+      "def": "controle.ciclo:L20",
+      "uso": "velocidade.calcular:L6",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "G1",
+      "tipo": "global",
+      "var": "sensores.pressao_estatica",
+      "def": "sensores.ler_sensores:L8",
+      "uso": "velocidade.calcular:L6",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "G2",
+      "tipo": "global",
+      "var": "sensores.pressao_estatica",
+      "def": "sensores.ler_sensores:L10",
+      "uso": "velocidade.calcular:L6",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "R1",
+      "tipo": "retorno",
+      "var": "calcular",
+      "def": "velocidade.calcular:L6",
+      "uso": "controle.ciclo:L20",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "nao_esperados": [
+    {
+      "categoria": "sem_ordem",
+      "motivo": "ler_sensores sempre redefine antes do uso (D0)",
+      "tipo": "global",
+      "var": "sensores.pressao_estatica",
+      "def": "sensores:L2",
+      "uso": "velocidade.calcular:L6"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "exemplo": "ex04_global_em_modulo_de_estado",
+  "descricao": "Global em módulo só de dados; valor inicial D0 conta; suíte parcial",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo(True)"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L22",
+      "para": "sensores.detectar_falha",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L23",
+      "para": "velocidade.fator",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": [
+    {
+      "id": "G1",
+      "tipo": "global",
+      "var": "estado.modo",
+      "def": "sensores.detectar_falha:L6",
+      "uso": "velocidade.fator:L6",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "G2",
+      "tipo": "global",
+      "var": "estado.modo",
+      "def": "estado:L2",
+      "uso": "velocidade.fator:L6",
+      "coberto": false,
+      "escopo": "dentro"
+    },
+    {
+      "id": "R1",
+      "tipo": "retorno",
+      "var": "fator",
+      "def": "velocidade.fator:L7",
+      "uso": "controle.ciclo:L23",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "R2",
+      "tipo": "retorno",
+      "var": "fator",
+      "def": "velocidade.fator:L8",
+      "uso": "controle.ciclo:L23",
+      "coberto": false,
+      "escopo": "dentro"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "exemplo": "ex10_sequencial_mcdc",
+  "descricao": "Caso de Wu et al. 2025: 100% de linhas e MC/DC, 0/4 pares escritor → leitor",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo(1, 1)",
+    "ciclo(2, 2)",
+    "ciclo(3, 3)",
+    "ciclo(4, 4)"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.despachar:L23",
+      "para": "sensores.func_a",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.despachar:L25",
+      "para": "sensores.func_b",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C3",
+      "de": "controle.despachar:L27",
+      "para": "velocidade.func_c",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C4",
+      "de": "controle.despachar:L29",
+      "para": "velocidade.func_d",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": [
+    {
+      "id": "G1",
+      "tipo": "global",
+      "var": "sensores.limite",
+      "def": "sensores.func_a:L7",
+      "uso": "velocidade.func_c:L6",
+      "coberto": false,
+      "escopo": "dentro"
+    },
+    {
+      "id": "G2",
+      "tipo": "global",
+      "var": "sensores.limite",
+      "def": "sensores.func_a:L7",
+      "uso": "velocidade.func_d:L10",
+      "coberto": false,
+      "escopo": "dentro"
+    },
+    {
+      "id": "G3",
+      "tipo": "global",
+      "var": "sensores.limite",
+      "def": "sensores.func_b:L12",
+      "uso": "velocidade.func_c:L6",
+      "coberto": false,
+      "escopo": "dentro"
+    },
+    {
+      "id": "G4",
+      "tipo": "global",
+      "var": "sensores.limite",
+      "def": "sensores.func_b:L12",
+      "uso": "velocidade.func_d:L10",
+      "coberto": false,
+      "escopo": "dentro"
+    },
+    {
+      "id": "G5",
+      "tipo": "global",
+      "var": "sensores.limite",
+      "def": "sensores:L2",
+      "uso": "velocidade.func_c:L6",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "G6",
+      "tipo": "global",
+      "var": "sensores.limite",
+      "def": "sensores:L2",
+      "uso": "velocidade.func_d:L10",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ]
+}

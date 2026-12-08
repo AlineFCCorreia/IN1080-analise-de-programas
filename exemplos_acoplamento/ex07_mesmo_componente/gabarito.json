@@ -1,0 +1,74 @@
+{
+  "exemplo": "ex07_mesmo_componente",
+  "descricao": "Chamada interna transparente: formas A e B dão o mesmo par de retorno",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L17",
+      "para": "sensores.ler",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L18",
+      "para": "sensores.ler_b",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": [
+    {
+      "id": "R1",
+      "tipo": "retorno",
+      "var": "ler",
+      "def": "sensores._filtrar:L3",
+      "uso": "controle.ciclo:L17",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "R2",
+      "tipo": "retorno",
+      "var": "ler_b",
+      "def": "sensores._filtrar:L3",
+      "uso": "controle.ciclo:L18",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "nao_esperados": [
+    {
+      "categoria": "interna_opaca",
+      "motivo": "com --internas opaca a chamada interna vira a definicao",
+      "tipo": "retorno",
+      "var": "ler",
+      "def": "sensores.ler:L8",
+      "uso": "controle.ciclo:L17"
+    },
+    {
+      "categoria": "interna_opaca",
+      "motivo": "com --internas opaca a chamada interna vira a definicao",
+      "tipo": "retorno",
+      "var": "ler_b",
+      "def": "sensores.ler_b:L13",
+      "uso": "controle.ciclo:L18"
+    },
+    {
+      "categoria": "erro",
+      "motivo": "chamada interna ao componente nao gera controle",
+      "de": "sensores.ler:L8",
+      "para": "sensores._filtrar"
+    },
+    {
+      "categoria": "erro",
+      "motivo": "chamada interna ao componente nao gera controle",
+      "de": "sensores.ler_b:L13",
+      "para": "sensores._filtrar"
+    }
+  ]
+}

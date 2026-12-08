@@ -1,0 +1,47 @@
+{
+  "exemplo": "ex03_dados_retorno",
+  "descricao": "Dois retornos usados em um `if`",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo(True)",
+    "ciclo(False)"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L16",
+      "para": "sensores.ler_modo",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": [
+    {
+      "id": "P1",
+      "tipo": "parametro",
+      "var": "falha",
+      "def": "controle.ciclo:L15",
+      "uso": "sensores.ler_modo:L3",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "R1",
+      "tipo": "retorno",
+      "var": "ler_modo",
+      "def": "sensores.ler_modo:L4",
+      "uso": "controle.ciclo:L17",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "R2",
+      "tipo": "retorno",
+      "var": "ler_modo",
+      "def": "sensores.ler_modo:L5",
+      "uso": "controle.ciclo:L17",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "exemplo": "ex11_ciclo_importacao",
+  "descricao": "Ex08 com um módulo a mais que fecha um ciclo de importação (só controle anotado)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L17",
+      "para": "sensores.processar",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "sensores.processar:L8",
+      "para": "velocidade.calcular",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C3",
+      "de": "velocidade.calcular:L6",
+      "para": "filtro.suavizar",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C4",
+      "de": "filtro.suavizar:L7",
+      "para": "sensores.processar",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}

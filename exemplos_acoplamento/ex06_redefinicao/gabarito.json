@@ -1,0 +1,70 @@
+{
+  "exemplo": "ex06_redefinicao",
+  "descricao": "Definição sobrescrita antes do uso (separa análise ingênua de reaching definitions)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L22",
+      "para": "sensores.detectar_falha",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L24",
+      "para": "velocidade.fator",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": [
+    {
+      "id": "G1",
+      "tipo": "global",
+      "var": "estado.modo",
+      "def": "controle.ciclo:L23",
+      "uso": "velocidade.fator:L6",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "R2",
+      "tipo": "retorno",
+      "var": "fator",
+      "def": "velocidade.fator:L8",
+      "uso": "controle.ciclo:L24",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "nao_esperados": [
+    {
+      "categoria": "sem_ordem",
+      "motivo": "D1 morta por D2 antes do uso",
+      "tipo": "global",
+      "var": "estado.modo",
+      "def": "sensores.detectar_falha:L6",
+      "uso": "velocidade.fator:L6"
+    },
+    {
+      "categoria": "sem_ordem",
+      "motivo": "D0 morta por D1 e D2 antes do uso",
+      "tipo": "global",
+      "var": "estado.modo",
+      "def": "estado:L2",
+      "uso": "velocidade.fator:L6"
+    },
+    {
+      "categoria": "inviavel",
+      "motivo": "modo e sempre NORMAL no uso; R1 inalcancavel",
+      "tipo": "retorno",
+      "var": "fator",
+      "def": "velocidade.fator:L7",
+      "uso": "controle.ciclo:L24"
+    }
+  ]
+}
