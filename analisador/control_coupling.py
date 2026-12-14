@@ -25,7 +25,7 @@ def package_of(module):
     return ""
 
 
-def find_imports(node, imports, from_imports, current_module):
+def find_imports(node, imports, from_imports, current_module, folder_modules):
     """Percorre a árvore e guarda em `imports` cada módulo importado,
     no formato {nome usado no código: nome real do módulo}.
     Ex.: `import sensores`      -> {'sensores': 'sensores'}
@@ -63,10 +63,14 @@ def find_imports(node, imports, from_imports, current_module):
                     alias = item.child_by_field_name('alias').text.decode()
                     from_imports[alias] = (module, func)
                 elif item.type == 'dotted_name':
-                    func = item.text.decode()
-                    from_imports[func] = (module, func)
+                    name = item.text.decode()
+                    full = f"{module}.{name}"            # 'app.sensores'
+                    if full in folder_modules:
+                        imports[name] = full
+                    else:
+                        from_imports[name] = (module, name)  #name = func
     for child in node.children:
-        find_imports(child, imports, from_imports, current_module)
+        find_imports(child, imports, from_imports, current_module, folder_modules)
 
 def find_calls(node, imports, from_imports, path, folder, function=None):
     """Percorre a árvore e imprime cada chamada a outro módulo do projeto.
@@ -117,7 +121,7 @@ def run_control_analysis(folder):
         code = open(file, "rb").read()
         root = parser.parse(code).root_node
         current = module_name(file, folder)
-        find_imports(root, imports, from_imports, current)
+        find_imports(root, imports, from_imports, current, folder_modules)
         imports = {alias: module for alias, module in imports.items() if module in folder_modules}
         from_imports = {alias: (mod, func) for alias, (mod, func) in from_imports.items() if mod in folder_modules}
         find_calls(root, imports, from_imports, file, folder)
