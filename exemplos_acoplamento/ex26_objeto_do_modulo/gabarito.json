@@ -1,0 +1,18 @@
+{
+  "exemplo": "ex26_objeto_do_modulo",
+  "descricao": "Método de um objeto criado dentro do outro módulo: sensores.radar.ler() (fora do escopo)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L11",
+      "para": "sensores.Sensor.ler",
+      "coberto": true,
+      "escopo": "fora"
+    }
+  ],
+  "dados": []
+}

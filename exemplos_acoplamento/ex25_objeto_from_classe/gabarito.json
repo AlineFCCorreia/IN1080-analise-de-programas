@@ -1,0 +1,25 @@
+{
+  "exemplo": "ex25_objeto_from_classe",
+  "descricao": "Classe importada com from; método chamado pelo objeto (método fora do escopo)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L11",
+      "para": "sensores.Sensor",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L12",
+      "para": "sensores.Sensor.ler",
+      "coberto": true,
+      "escopo": "fora"
+    }
+  ],
+  "dados": []
+}

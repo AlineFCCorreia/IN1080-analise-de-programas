@@ -1,0 +1,25 @@
+{
+  "exemplo": "ex24_objeto_metodo",
+  "descricao": "Objeto criado pelo construtor e método chamado pelo objeto (método fora do escopo)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L12",
+      "para": "sensores.Sensor",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L13",
+      "para": "sensores.Sensor.ler",
+      "coberto": true,
+      "escopo": "fora"
+    }
+  ],
+  "dados": []
+}

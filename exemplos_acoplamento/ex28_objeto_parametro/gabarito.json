@@ -1,0 +1,42 @@
+{
+  "exemplo": "ex28_objeto_parametro",
+  "descricao": "Objeto passado por parâmetro a outro módulo, que chama o método (método fora do escopo)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L14",
+      "para": "sensores.Sensor",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L15",
+      "para": "velocidade.processar",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C3",
+      "de": "velocidade.processar:L3",
+      "para": "sensores.Sensor.ler",
+      "coberto": true,
+      "escopo": "fora"
+    }
+  ],
+  "dados": [
+    {
+      "id": "P1",
+      "tipo": "parametro",
+      "var": "sensor",
+      "def": "controle.ciclo:L14",
+      "uso": "velocidade.processar:L3",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ]
+}

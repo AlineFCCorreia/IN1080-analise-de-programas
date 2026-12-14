@@ -1,0 +1,35 @@
+{
+  "exemplo": "ex27_objeto_fabrica",
+  "descricao": "Função fábrica devolve o objeto; método chamado pelo objeto (método fora do escopo)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L12",
+      "para": "sensores.criar",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L13",
+      "para": "sensores.Sensor.ler",
+      "coberto": true,
+      "escopo": "fora"
+    }
+  ],
+  "dados": [
+    {
+      "id": "R1",
+      "tipo": "retorno",
+      "var": "criar",
+      "def": "sensores.criar:L14",
+      "uso": "controle.ciclo:L13",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ]
+}
