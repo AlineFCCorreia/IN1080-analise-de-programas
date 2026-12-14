@@ -99,7 +99,7 @@ def find_imports(node, imports, from_imports, current_module, folder_modules):
     for child in node.children:
         find_imports(child, imports, from_imports, current_module, folder_modules)
 
-def find_calls(node, imports, from_imports, path, folder, function=None):
+def find_calls(node, imports, from_imports, path, folder, pairs, function=None):
     """Percorre a árvore e imprime cada chamada a outro módulo do projeto.
     `function` guarda o nome da função em que estamos (None = fora de qualquer função)."""
 
@@ -119,7 +119,8 @@ def find_calls(node, imports, from_imports, path, folder, function=None):
                 if function:
                     origin = f"{origin}.{function}"
                 #print(f'L{line} {first.type} {first.text.decode()}')
-                print(f"{origin}:L{line} -> {imports[module]}.{func}")
+                # print(f"{origin}:L{line} -> {imports[module]}.{func}")
+                pairs.append((f"{origin}:L{line}", f"{imports[module]}.{func}"))
         elif first.type == 'identifier':
             name = first.text.decode()
             if name in from_imports:
@@ -127,13 +128,14 @@ def find_calls(node, imports, from_imports, path, folder, function=None):
                 origin =  module_name(path, folder) 
                 if function:
                     origin = f"{origin}.{function}"
-                print(f"{origin}:L{line} -> {module}.{func}")
+                # print(f"{origin}:L{line} -> {module}.{func}")
+                pairs.append((f"{origin}:L{line}", f"{module}.{func}"))
                 
                  
              
                 
     for child in node.children:
-        find_calls(child, imports, from_imports, path, folder, function)
+        find_calls(child, imports, from_imports, path, folder, pairs, function)
 
 
 def run_control_analysis(folder):
@@ -141,6 +143,7 @@ def run_control_analysis(folder):
     # Nomes dos módulos que existem na pasta: {'controle', 'sensores', ...}
     # Serve para ignorar imports da biblioteca padrão (ex.: importlib no ex05).
 
+    pairs = []
     folder_modules = {module_name(f, folder) for f in Path(folder).rglob("*.py")}
     for file in Path(folder).rglob("*.py"):
         imports = {} 
@@ -151,12 +154,14 @@ def run_control_analysis(folder):
         find_imports(root, imports, from_imports, current, folder_modules)
         imports = {alias: module for alias, module in imports.items() if module in folder_modules}
         from_imports = {alias: (mod, func) for alias, (mod, func) in from_imports.items() if mod in folder_modules}
-        find_calls(root, imports, from_imports, file, folder)
+        find_calls(root, imports, from_imports, file, folder, pairs)
+    return pairs
 
-
-for pasta in sorted(Path("exemplos_acoplamento").glob("ex*")):
-    print(f"=== {pasta.name} ===")
-    run_control_analysis(pasta)
+if __name__ == "__main__":
+    for pasta in sorted(Path("exemplos_acoplamento").glob("ex*")):
+        print(f"=== {pasta.name} ===")
+        for de, para in run_control_analysis(pasta):
+            print(f"{de} -> {para}")
 
 
 

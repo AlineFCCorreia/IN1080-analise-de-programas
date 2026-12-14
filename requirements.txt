@@ -1,2 +1,3 @@
 tree-sitter==0.26.0
 tree-sitter-python==0.25.0
+dynapyt==4.1.0
