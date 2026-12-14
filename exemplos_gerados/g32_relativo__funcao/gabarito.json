@@ -1,0 +1,18 @@
+{
+  "exemplo": "g32_relativo__funcao",
+  "descricao": "Gerado: import 'from .sensores import calibrar' com a chamada no lugar 'funcao'",
+  "entrada": "app.controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "app.controle.ciclo:L10",
+      "para": "app.sensores.calibrar",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}

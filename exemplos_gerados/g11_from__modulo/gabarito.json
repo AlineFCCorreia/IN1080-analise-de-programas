@@ -1,0 +1,18 @@
+{
+  "exemplo": "g11_from__modulo",
+  "descricao": "Gerado: import 'from sensores import calibrar' com a chamada no lugar 'modulo'",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle:L9",
+      "para": "sensores.calibrar",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}

@@ -1,0 +1,18 @@
+{
+  "exemplo": "g27_from_pacote_modulo__funcao",
+  "descricao": "Gerado: import 'from app import sensores' com a chamada no lugar 'funcao'",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L10",
+      "para": "app.sensores.calibrar",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}

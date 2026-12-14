@@ -1,0 +1,28 @@
+{
+  "exemplo": "g19_from_as__retorno",
+  "descricao": "Gerado: import 'from sensores import calibrar as c' com a chamada no lugar 'retorno'",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L10",
+      "para": "sensores.calibrar",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": [
+    {
+      "id": "R1",
+      "tipo": "retorno",
+      "var": "calibrar",
+      "def": "sensores.calibrar:L3",
+      "uso": "controle.ciclo:L10",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ]
+}
