@@ -10,7 +10,7 @@ from control_coupling import run_control_analysis
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "_instrumentado"
 ANALYSER = Path(__file__).resolve().parent      # a pasta analisador/, onde está o dynamic_calls.py
-ANALYSIS = "dynamic_calls.DynamicCalls"           # arquivo.Classe
+ANALYSIS = "dynamic_calls.DynamicCalls"           
 FOLDERS = [ROOT / "exemplos_acoplamento", ROOT / "exemplos_gerados"]
 
 def is_example(path):

@@ -1,5 +1,3 @@
-
-
 # Análise do DynaPyt: guarda cada chamada que aconteceu como um par (de, para).
 import json
 import os
