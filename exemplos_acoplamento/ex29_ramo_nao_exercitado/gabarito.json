@@ -1,0 +1,25 @@
+{
+  "exemplo": "ex29_ramo_nao_exercitado",
+  "descricao": "Cobertura: chamada num ramo que a suíte nunca exercita (1 de 2 pares cobertos)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo(False)"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L13",
+      "para": "sensores.ler",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L15",
+      "para": "velocidade.reduzir",
+      "coberto": false,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}

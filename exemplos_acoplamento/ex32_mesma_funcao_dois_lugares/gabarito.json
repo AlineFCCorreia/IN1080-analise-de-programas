@@ -1,0 +1,25 @@
+{
+  "exemplo": "ex32_mesma_funcao_dois_lugares",
+  "descricao": "Cobertura: a mesma função chamada de dois lugares, só um exercitado (cobertura é por par)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo(\"inicio\")"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L14",
+      "para": "sensores.ler",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L16",
+      "para": "sensores.ler",
+      "coberto": false,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}

@@ -1,0 +1,35 @@
+{
+  "exemplo": "ex30_curto_circuito",
+  "descricao": "Cobertura: a linha executa, mas o `or` em curto-circuito não chama a função",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L15",
+      "para": "sensores.ler",
+      "coberto": false,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L16",
+      "para": "velocidade.reduzir",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": [
+    {
+      "id": "R1",
+      "tipo": "retorno",
+      "var": "ler",
+      "def": "sensores.ler:L3",
+      "uso": "controle.ciclo:L15",
+      "coberto": false,
+      "escopo": "dentro"
+    }
+  ]
+}

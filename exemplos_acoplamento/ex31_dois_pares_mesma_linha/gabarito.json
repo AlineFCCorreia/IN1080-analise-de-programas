@@ -1,0 +1,25 @@
+{
+  "exemplo": "ex31_dois_pares_mesma_linha",
+  "descricao": "Cobertura: dois pares na mesma linha (expressão condicional), só um exercitado",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo(False)"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L14",
+      "para": "velocidade.reduzir",
+      "coberto": false,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L14",
+      "para": "sensores.ler",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}
