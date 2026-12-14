@@ -146,6 +146,8 @@ def run_control_analysis(folder):
     pairs = []
     folder_modules = {module_name(f, folder) for f in Path(folder).rglob("*.py")}
     for file in Path(folder).rglob("*.py"):
+        if file.name.startswith("test_"):
+            continue
         imports = {} 
         from_imports = {}                                 # recomeça vazio a cada arquivo (imports de um não valem no outro)
         code = open(file, "rb").read()

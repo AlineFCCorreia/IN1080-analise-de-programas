@@ -4,6 +4,7 @@ from pathlib import Path
 import os
 import subprocess
 import sys
+import time
 from control_coupling import run_control_analysis
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -12,19 +13,51 @@ ANALYSER = Path(__file__).resolve().parent      # a pasta analisador/, onde est�
 ANALYSIS = "dynamic_calls.DynamicCalls"           # arquivo.Classe
 FOLDERS = [ROOT / "exemplos_acoplamento", ROOT / "exemplos_gerados"]
 
+def is_example(path):
+    """Uma pasta é um exemplo se tem como ser executada: testes ou gabarito."""
+    has_tests = list(path.glob("test_*.py")) or list(path.glob("tests/test_*.py"))
+    return bool(has_tests) or (path / "gabarito.json").exists()
+
+
+def remove_folder(path, attempts=5):
+    """Apaga uma pasta, tentando de novo se o Windows disser que ela está em uso."""
+    for _ in range(attempts - 1):
+        try:
+            shutil.rmtree(path)
+            return
+        except PermissionError:
+            time.sleep(0.5)                 # espera meio segundo e tenta de novo
+    shutil.rmtree(path)                     # última tentativa: se falhar, mostra o erro
+
+def write_suite(dest):
+    """Escreve o _suite.py: com o pytest, se houver testes; senão, com o gabarito."""
+    if list(dest.rglob("test_*.py")):                              # 1. há arquivos de teste
+        code = 'import pytest\npytest.main(["-q", "-p", "no:cacheprovider", "."])\n'
+        source = "pytest"
+
+    elif (dest / "gabarito.json").exists():                       # 2. há gabarito
+        gabarito = json.loads((dest / "gabarito.json").read_text(encoding="utf-8"))
+        entry_module = gabarito["entrada"].rsplit(".", 1)[0]
+        lines = [f"import {entry_module} as _m"]
+        for case in gabarito["suite"]:
+            lines.append(f"_m.{case}")
+        code = "\n".join(lines) + "\n"
+        source = "gabarito"
+
+    else:                                                         # 3. nada
+        raise SystemExit(f"{dest.name}: sem test_*.py nem gabarito.json, não há o que executar")
+
+    (dest / "_suite.py").write_text(code, encoding="utf-8")
+    return source
+
+
 def prepare(example):
     """Copia o exemplo para _instrumentado/<nome> e escreve o _suite.py."""
     dest = WORK / example.name
     if dest.exists():
-        shutil.rmtree(dest)                                   # começa sempre de uma cópia limpa
+        remove_folder(dest)
     shutil.copytree(example, dest, ignore=shutil.ignore_patterns("__pycache__"))
-
-    gabarito = json.loads((example / "gabarito.json").read_text(encoding="utf-8"))
-    entry_module = gabarito["entrada"].rsplit(".", 1)[0]      # "controle.ciclo" -> "controle"
-    lines = [f"import {entry_module} as _m"]
-    for case in gabarito["suite"]:                            # ["ciclo(True)", "ciclo(False)"]
-        lines.append(f"_m.{case}")                             # vira: _m.ciclo(True)
-    (dest / "_suite.py").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_suite(dest)
     return dest
 
 
@@ -39,7 +72,7 @@ def run_dynapyt(dest):
 
     # 1. instrumentar cada .py do exemplo (menos o _suite.py)
     for file in dest.rglob("*.py"):
-        if file.name != "_suite.py":
+        if file.name != "_suite.py" and not file.name.startswith("test_"):
             subprocess.run([sys.executable, "-m", "dynapyt.instrument.instrument",
                             "--files", str(file), "--analysis", ANALYSIS],
                            env=env, capture_output=True)
@@ -83,7 +116,7 @@ def report_folder(folder):
         return
     print(f"\n======= PASTA: {folder.name} =======")
     total_covered = total_static = 0
-    for example in sorted(g.parent for g in folder.glob("*/gabarito.json")):
+    for example in sorted(d for d in folder.iterdir() if d.is_dir() and is_example(d)):
         covered_count, pairs_count = report(example)
         total_covered += covered_count
         total_static += pairs_count
@@ -97,7 +130,7 @@ if __name__ == "__main__":
     
     if len(sys.argv) == 2:
         path = Path(sys.argv[1])
-        if (path / "gabarito.json").exists():       # é um exemplo
+        if is_example(path):                        # é um exemplo       # é um exemplo
             report(path)
         else:                                        # é uma pasta de exemplos
             report_folder(path)
