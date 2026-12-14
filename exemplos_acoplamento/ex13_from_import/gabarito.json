@@ -1,0 +1,33 @@
+{
+  "exemplo": "ex13_from_import",
+  "descricao": "Função importada com from (chamada sem o nome do módulo) ao lado de uma chamada interna",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L17",
+      "para": "sensores.calibrar",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L19",
+      "para": "velocidade.calcular",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": [],
+  "nao_esperados": [
+    {
+      "categoria": "erro",
+      "motivo": "ajustar e funcao do proprio controle (chamada interna)",
+      "de": "controle.ciclo:L18",
+      "para": "controle.ajustar"
+    }
+  ]
+}

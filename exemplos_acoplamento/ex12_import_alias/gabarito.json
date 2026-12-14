@@ -1,0 +1,25 @@
+{
+  "exemplo": "ex12_import_alias",
+  "descricao": "Import com apelido (import m as x) ao lado de um import normal",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L12",
+      "para": "sensores.calibrar",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L13",
+      "para": "velocidade.calcular",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}

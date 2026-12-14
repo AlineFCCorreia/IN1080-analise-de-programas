@@ -1,0 +1,25 @@
+{
+  "exemplo": "ex14_pacote_subpasta",
+  "descricao": "Pacote em subpasta com imports absolutos (import app.sensores)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L11",
+      "para": "app.sensores.calibrar",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "app.sensores.calibrar:L7",
+      "para": "app.velocidade.calcular",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}

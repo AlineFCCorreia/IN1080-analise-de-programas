@@ -1,0 +1,25 @@
+{
+  "exemplo": "ex19_chamada_em_condicao",
+  "descricao": "Chamada na condição de um if e dentro do bloco do if",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L12",
+      "para": "sensores.pronto",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L13",
+      "para": "velocidade.calcular",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}

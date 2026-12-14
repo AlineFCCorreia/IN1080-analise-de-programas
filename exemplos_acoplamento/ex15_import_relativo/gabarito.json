@@ -1,0 +1,25 @@
+{
+  "exemplo": "ex15_import_relativo",
+  "descricao": "Import relativo dentro de um pacote (from . import velocidade); depende do ex14",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L13",
+      "para": "app.sensores.calibrar",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "app.sensores.calibrar:L7",
+      "para": "app.velocidade.calcular",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}

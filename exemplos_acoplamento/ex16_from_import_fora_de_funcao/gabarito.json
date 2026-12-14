@@ -1,0 +1,25 @@
+{
+  "exemplo": "ex16_from_import_fora_de_funcao",
+  "descricao": "Função importada com from chamada fora de função (nível do módulo) e dentro de uma função",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle:L9",
+      "para": "sensores.calibrar",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "controle.ciclo:L13",
+      "para": "sensores.calibrar",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}

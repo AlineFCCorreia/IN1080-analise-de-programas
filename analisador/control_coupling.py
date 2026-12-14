@@ -11,22 +11,64 @@ PY = Language(tspython.language())
 parser = Parser(PY)
 
 
-def find_imports(node, imports):
-    """Percorre a árvore e guarda em `imports` o nome de cada módulo importado.
-    Ex.: `import sensores` -> imports ganha 'sensores'."""
+def module_name(file, folder):
+    rel = Path(file).relative_to(folder) 
+    no_py = rel.with_suffix("")
+    name =  ".".join(no_py.parts)
+    # print(name)
+    return name
 
-    # Um `import sensores` vira um nó import_statement com dois filhos:
-    #   import       (a palavra-chave, não interessa)
-    #   dotted_name  (o nome do módulo, é o que queremos)
+def package_of(module):
+    """Pacote de um módulo: 'app.sensores' -> 'app'; 'controle' -> ''."""
+    if "." in module:
+        return module.rsplit(".", 1)[0]
+    return ""
+
+
+def find_imports(node, imports, from_imports, current_module):
+    """Percorre a árvore e guarda em `imports` cada módulo importado,
+    no formato {nome usado no código: nome real do módulo}.
+    Ex.: `import sensores`      -> {'sensores': 'sensores'}
+         `import sensores as s` -> {'s': 'sensores'}"""
+
+    # Filhos de um import_statement:
+    #   import          (a palavra-chave)
+    #   dotted_name     import sensores       -> o próprio nome do módulo
+    #   aliased_import  import sensores as s  -> campos 'name' (sensores) e 'alias' (s)
     if node.type == 'import_statement':  
         for child in node.children:
-            if child.type == 'dotted_name':
-                #print(child.type, child.text.decode())
-                imports.add(child.text.decode())
+            if child.type == 'aliased_import':
+                module = child.child_by_field_name('name').text.decode()
+                alias = child.child_by_field_name('alias').text.decode()
+                #print(module, alias)
+                imports[alias] = module
+            elif child.type == 'dotted_name':
+                module = child.text.decode()
+                imports[module] = module   
+    elif node.type == 'import_from_statement':
+        origin = node.child_by_field_name('module_name')
+        if origin.type == 'relative_import':                  # from . import velocidade
+            package = package_of(current_module)
+            for item in node.children_by_field_name('name'):
+                imported = item.text.decode()
+                if package:
+                    imports[imported] = f"{package}.{imported}"
+                else:
+                    imports[imported] = imported
+        else:                                                 # from sensores import calibrar
+            module = origin.text.decode()
+            for item in node.children_by_field_name('name'):
+                if item.type == 'aliased_import':
+                    func = item.child_by_field_name('name').text.decode()
+                    alias = item.child_by_field_name('alias').text.decode()
+                    from_imports[alias] = (module, func)
+                elif item.type == 'dotted_name':
+                    func = item.text.decode()
+                    from_imports[func] = (module, func)
     for child in node.children:
-            find_imports(child, imports)
+        find_imports(child, imports, from_imports, current_module)
 
-def find_calls(node, imports, path, function=None):
+def find_calls(node, imports, from_imports, path, folder, function=None):
     """Percorre a árvore e imprime cada chamada a outro módulo do projeto.
     `function` guarda o nome da função em que estamos (None = fora de qualquer função)."""
 
@@ -40,17 +82,27 @@ def find_calls(node, imports, path, function=None):
         first = node.children[0]                        # primeiro filho do call: o que está sendo chamado
         if first.type == 'attribute':                   # Se o primeiro filho é `attribute`, a chamada tem o formato algo.funcao()
             module= first.children[0].text.decode()     # (Se fosse `identifier`, como ciclo(), seria função do mesmo arquivo: não conta.)
-            if module in imports:                       # Só conta se o "algo" for um módulo importado do projeto.
+            if module in imports:                       # Só conta se o "algo" ou o apelido de um for um módulo importado do projeto.
                 func = first.children[2].text.decode()  # Filhos do attribute: [0] o módulo, [1] o ponto, [2] a função
-                origin = Path(path).stem                # Monta a origem: controle.ciclo (dentro de função) ou controle (fora)
+                origin = module_name(path, folder)                # Monta a origem: controle.ciclo (dentro de função) ou controle (fora)
                 if function:
                     origin = f"{origin}.{function}"
                 #print(f'L{line} {first.type} {first.text.decode()}')
+                print(f"{origin}:L{line} -> {imports[module]}.{func}")
+        elif first.type == 'identifier':
+            name = first.text.decode()
+            if name in from_imports:
+                module, func = from_imports[name]
+                origin =  module_name(path, folder) 
+                if function:
+                    origin = f"{origin}.{function}"
                 print(f"{origin}:L{line} -> {module}.{func}")
                 
+                 
+             
+                
     for child in node.children:
-        find_calls(child, imports, path, function)
-
+        find_calls(child, imports, from_imports, path, folder, function)
 
 
 def run_control_analysis(folder):
@@ -58,22 +110,23 @@ def run_control_analysis(folder):
     # Nomes dos módulos que existem na pasta: {'controle', 'sensores', ...}
     # Serve para ignorar imports da biblioteca padrão (ex.: importlib no ex05).
 
-    folder_modules = {f.stem for f in Path(folder).glob("*.py")}   
-    for file in Path(folder).glob("*.py"):
-        imports = set()                                  # recomeça vazio a cada arquivo (imports de um não valem no outro)
+    folder_modules = {module_name(f, folder) for f in Path(folder).rglob("*.py")}
+    for file in Path(folder).rglob("*.py"):
+        imports = {} 
+        from_imports = {}                                 # recomeça vazio a cada arquivo (imports de um não valem no outro)
         code = open(file, "rb").read()
         root = parser.parse(code).root_node
-        find_imports(root, imports)
-        imports = imports & folder_modules
-        find_calls(root, imports, file)
-        # ver_funcoes(root)
+        current = module_name(file, folder)
+        find_imports(root, imports, from_imports, current)
+        imports = {alias: module for alias, module in imports.items() if module in folder_modules}
+        from_imports = {alias: (mod, func) for alias, (mod, func) in from_imports.items() if mod in folder_modules}
+        find_calls(root, imports, from_imports, file, folder)
 
-# def ver_funcoes(node):
-#     if node.type == 'function_definition':
-#             print(node.child_by_field_name('name').text.decode())
-#     for child in node.children:
-#         ver_funcoes(child)
 
 for pasta in sorted(Path("exemplos_acoplamento").glob("ex*")):
     print(f"=== {pasta.name} ===")
     run_control_analysis(pasta)
+
+
+
+

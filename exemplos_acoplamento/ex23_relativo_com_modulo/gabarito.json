@@ -1,0 +1,25 @@
+{
+  "exemplo": "ex23_relativo_com_modulo",
+  "descricao": "Import relativo com nome de módulo (from .sensores import calibrar)",
+  "entrada": "controle.ciclo",
+  "suite": [
+    "ciclo()"
+  ],
+  "controle": [
+    {
+      "id": "C1",
+      "de": "controle.ciclo:L11",
+      "para": "app.radar.medir",
+      "coberto": true,
+      "escopo": "dentro"
+    },
+    {
+      "id": "C2",
+      "de": "app.radar.medir:L6",
+      "para": "app.sensores.calibrar",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ],
+  "dados": []
+}
