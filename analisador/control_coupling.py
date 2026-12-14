@@ -26,49 +26,76 @@ def package_of(module):
 
 
 def find_imports(node, imports, from_imports, current_module, folder_modules):
-    """Percorre a árvore e guarda em `imports` cada módulo importado,
-    no formato {nome usado no código: nome real do módulo}.
-    Ex.: `import sensores`      -> {'sensores': 'sensores'}
-         `import sensores as s` -> {'s': 'sensores'}"""
+    """Percorre a árvore e guarda os imports do arquivo em dois dicionários.
 
-    # Filhos de um import_statement:
-    #   import          (a palavra-chave)
-    #   dotted_name     import sensores       -> o próprio nome do módulo
+    imports:      {nome usado no código: nome real do MÓDULO}
+                usado em chamadas com ponto, como sensores.calibrar()
+    from_imports: {nome usado no código: (módulo, FUNÇÃO)}
+                usado em chamadas sem ponto, como calibrar()
+
+    Exemplos (arquivo app/radar.py, current_module = 'app.radar'):
+        import sensores                  -> imports['sensores'] = 'sensores'
+        import sensores as s             -> imports['s'] = 'sensores'
+        import app.sensores              -> imports['app.sensores'] = 'app.sensores'
+        from sensores import calibrar    -> from_imports['calibrar'] = ('sensores', 'calibrar')
+        from app import sensores         -> imports['sensores'] = 'app.sensores'   (é módulo)
+        from . import velocidade         -> imports['velocidade'] = 'app.velocidade'
+        from .sensores import calibrar   -> from_imports['calibrar'] = ('app.sensores', 'calibrar')
+
+    current_module: o módulo do arquivo que está sendo lido (para resolver o "." do import relativo).
+    folder_modules: os módulos que existem na pasta (para saber se um nome do from é módulo ou função).
+    """
+
+    # import_statement (import m / import m as x). 
+    # Filhos:
+    #   dotted_name     import sensores       -> o proprio nome do modulo
     #   aliased_import  import sensores as s  -> campos 'name' (sensores) e 'alias' (s)
+    #
+    # import_from_statement (from m import x). Campos:
+    #   module_name  de onde vem: dotted_name (sensores) ou relative_import (. / .sensores)
+    #   name         o que foi importado: dotted_name (x) ou aliased_import (x as y)
     if node.type == 'import_statement':  
         for child in node.children:
             if child.type == 'aliased_import':
                 module = child.child_by_field_name('name').text.decode()
                 alias = child.child_by_field_name('alias').text.decode()
-                #print(module, alias)
                 imports[alias] = module
             elif child.type == 'dotted_name':
                 module = child.text.decode()
                 imports[module] = module   
     elif node.type == 'import_from_statement':
         origin = node.child_by_field_name('module_name')
-        if origin.type == 'relative_import':                  # from . import velocidade
-            package = package_of(current_module)
-            for item in node.children_by_field_name('name'):
-                imported = item.text.decode()
-                if package:
-                    imports[imported] = f"{package}.{imported}"
-                else:
-                    imports[imported] = imported
+        # modulo de origem (o que vem depois do "from")
+        if origin.type == 'relative_import':                  # from . import velocidade / from .sensores import calibrar   
+            module = package_of(current_module)
+            for child in origin.children:
+                if child.type == 'dotted_name':
+                    sub = child.text.decode()   #sensores
+                    if module:
+                        module = f"{module}.{sub}"            # 'app.sensores'
+                    else:
+                        module = sub
         else:                                                 # from sensores import calibrar
             module = origin.text.decode()
-            for item in node.children_by_field_name('name'):
-                if item.type == 'aliased_import':
-                    func = item.child_by_field_name('name').text.decode()
-                    alias = item.child_by_field_name('alias').text.decode()
-                    from_imports[alias] = (module, func)
-                elif item.type == 'dotted_name':
-                    name = item.text.decode()
-                    full = f"{module}.{name}"            # 'app.sensores'
-                    if full in folder_modules:
-                        imports[name] = full
-                    else:
-                        from_imports[name] = (module, name)  #name = func
+        #    para cada nome importado, decidir se eh modulo ou funcao
+        #   used = o nome que aparece no codigo (o alias, se houver)
+        #   se modulo.nome eh um arquivo da pasta -> eh modulo  -> imports
+        #   senao                                -> eh funcaoo  -> from_imports
+        for item in node.children_by_field_name('name'):
+            if item.type == 'aliased_import':
+                name = item.child_by_field_name('name').text.decode()
+                used = item.child_by_field_name('alias').text.decode()
+            else:
+                name = item.text.decode()
+                used = name
+            if module:
+                full = f"{module}.{name}"            # 'app.sensores'
+            else:
+                full = name
+            if full in folder_modules:
+                imports[used] = full
+            else:
+                from_imports[used] = (module, name)  #name = func
     for child in node.children:
         find_imports(child, imports, from_imports, current_module, folder_modules)
 
