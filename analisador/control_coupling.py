@@ -6,6 +6,7 @@
 import tree_sitter_python as tspython
 from tree_sitter import Language, Parser
 from pathlib import Path
+from utils import is_test_file
 
 PY = Language(tspython.language())
 parser = Parser(PY)
@@ -23,6 +24,7 @@ def package_of(module):
     if "." in module:
         return module.rsplit(".", 1)[0]
     return ""
+
 
 
 def find_imports(node, imports, from_imports, current_module, folder_modules):
@@ -146,7 +148,7 @@ def run_control_analysis(folder):
     pairs = []
     folder_modules = {module_name(f, folder) for f in Path(folder).rglob("*.py")}
     for file in Path(folder).rglob("*.py"):
-        if file.name.startswith("test_"):
+        if is_test_file(file):
             continue
         imports = {} 
         from_imports = {}                                 # recomeça vazio a cada arquivo (imports de um não valem no outro)

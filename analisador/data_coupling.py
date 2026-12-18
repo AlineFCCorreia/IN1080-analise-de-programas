@@ -1,7 +1,7 @@
 # Analisador de acoplamento de dados (so parâmetros por enquanto)
 from pathlib import Path
 from control_coupling import parser, module_name, run_control_analysis, find_imports
-
+from utils import is_test_file
 
 def find_functions(node, module, functions):
     """Guarda cada função do arquivo: functions['velocidade.calcular'] = nó function_definition."""
@@ -152,7 +152,7 @@ def run_data_analysis(folder):
     reads = []                                            
     folder_modules = {module_name(f, folder) for f in Path(folder).rglob("*.py")}   
     for file in Path(folder).rglob("*.py"):
-        if file.name.startswith("test_"):
+        if is_test_file(file):
             continue
         root = parser.parse(open(file, "rb").read()).root_node
         module = module_name(file, folder)                         
