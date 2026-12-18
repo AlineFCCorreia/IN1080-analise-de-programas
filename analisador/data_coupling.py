@@ -92,10 +92,64 @@ def return_use(call, caller, call_line):
     return call_line
 
 
+def find_global_statements(node, names):
+    """Guarda em `names` os nomes declarados com `global` (global a, b -> {'a', 'b'})."""
+    if node.type == "global_statement":
+        for child in node.children:
+            if child.type == "identifier":
+                names.add(child.text.decode())
+    for child in node.children:
+        find_global_statements(child, names)
+
+
+def find_globals(node, module, imports, writes, reads, scope=None, declared=set()):
+    # ao entrar numa função ou classe, muda o local
+    if node.type == "function_definition":
+        scope = node.child_by_field_name("name").text.decode()
+        declared = set()
+        find_global_statements(node.child_by_field_name("body"), declared)
+    elif node.type == "class_definition":            # corpo de classe NÃO é nível do módulo
+        scope = node.child_by_field_name("name").text.decode()
+        declared = set()
+
+    if scope:
+        where = f"{module}.{scope}:L{node.start_point[0] + 1}"
+    else:
+        where = f"{module}:L{node.start_point[0] + 1}"
+
+    # ESCRITAS
+    if node.type == "assignment":
+        left = node.child_by_field_name("left")
+        if left.type == "attribute":                         # forma 1: estado.modo = 
+            obj = left.child_by_field_name("object").text.decode()
+            if obj in imports:
+                attr = left.child_by_field_name("attribute").text.decode()
+                writes.append((f"{imports[obj]}.{attr}", module, where))
+        elif left.type == "identifier":                      # formas 2 e 3: pressao_estatica = 
+            name = left.text.decode()
+            if scope is None or name in declared:              # nível do módulo, ou declarada com global
+                writes.append((f"{module}.{name}", module, where))
+
+    # LEITURAS: um modulo.var que não é escrita nem chamada
+    if node.type == "attribute":
+        parent = node.parent
+        is_write = parent.type == "assignment" and parent.child_by_field_name("left") == node
+        is_call = parent.type == "call" and parent.child_by_field_name("function") == node
+        obj = node.child_by_field_name("object").text.decode()
+        if obj in imports and not is_write and not is_call:
+            attr = node.child_by_field_name("attribute").text.decode()
+            reads.append((f"{imports[obj]}.{attr}", module, where))
+
+    for child in node.children:
+        find_globals(child, module, imports, writes, reads, scope, declared)        
+
+
 def run_data_analysis(folder):
     # --- 1. lê os arquivos: guarda as funções e os apelidos de cada módulo ---
     functions = {}
-    aliases = {}                                                    
+    aliases = {}        
+    writes = []
+    reads = []                                            
     folder_modules = {module_name(f, folder) for f in Path(folder).rglob("*.py")}   
     for file in Path(folder).rglob("*.py"):
         if file.name.startswith("test_"):
@@ -105,7 +159,9 @@ def run_data_analysis(folder):
         find_functions(root, module, functions)
         imports, from_imports = {}, {}                              
         find_imports(root, imports, from_imports, module, folder_modules)   
-        aliases[module] = from_imports                              
+        aliases[module] = from_imports
+        imports = {alias: m for alias, m in imports.items() if m in folder_modules}
+        find_globals(root, module, imports, writes, reads)                              
 
     # --- 2. para cada chamada do controle, monta os pares de parâmetro ---
     pairs = []
@@ -157,6 +213,13 @@ def run_data_analysis(folder):
                 find_returns(body, returns)
                 for r in returns:
                     pairs.append(("retorno", short, f"{para}:L{r}", f"{origin}:L{use}"))
+
+    # global: toda escrita x toda leitura da mesma variável, em módulos diferentes
+    for var_w, mod_w, d in writes:
+        for var_r, mod_r, u in reads:
+            if var_w == var_r and mod_w != mod_r:
+                pairs.append(("global", var_w, d, u))
+
     return pairs
 
 
