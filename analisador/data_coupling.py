@@ -1,6 +1,6 @@
 # Analisador de acoplamento de dados (so parâmetros por enquanto)
 from pathlib import Path
-from control_coupling import parser, module_name, run_control_analysis
+from control_coupling import parser, module_name, run_control_analysis, find_imports
 
 
 def find_functions(node, module, functions):
@@ -29,26 +29,134 @@ def find_uses(node, name, lines):
         find_uses(child, name, lines)
 
 
+def find_call(node, line, names, calls):
+    """Guarda em `calls` os nós call que estão na linha `line` e chamam `func_name`."""
+    if node.type == "call" and node.start_point[0] + 1 == line:
+        called = node.child_by_field_name("function").text.decode()
+        if called.split(".")[-1] in names:
+            calls.append(node)   
+    for child in node.children:
+        find_call(child, line, names, calls)
+
+
+def find_assignments(node, name, lines):
+    """Guarda as linhas de cada `name = ...`."""
+    if node.type == "assignment":
+        left = node.child_by_field_name("left")
+        if left.type == "identifier" and left.text.decode() == name:
+            lines.append(node.start_point[0] + 1)
+    for child in node.children:
+        find_assignments(child, name, lines)
+
+
+def last_def(function, name, before):
+    """Última linha antes de `before` em que `name` recebe valor na função:
+    o próprio def (se for parâmetro) ou uma atribuição name = ...  (None se não achar)."""
+    lines = []
+    if name in parameter_names(function):
+        lines.append(function.start_point[0] + 1)               # a linha do def
+    find_assignments(function.child_by_field_name("body"), name, lines)
+    lines = [l for l in lines if l < before]
+    if lines:
+        return max(lines)
+    return None
+
+
+def find_returns(node, lines):
+    """Guarda a linha de cada `return <valor>` (um `return` sozinho não devolve valor)."""
+    if node.type == "return_statement" and len(node.children) > 1:     # filhos: "return" e o valor
+        lines.append(node.start_point[0] + 1)
+    for child in node.children:
+        find_returns(child, lines)
+
+
+def return_use(call, caller, call_line):
+    """Onde o resultado da chamada é usado em quem chama (None = não é usado)."""
+    parent = call.parent
+
+    # c) a chamada está sozinha na linha: o resultado é jogado fora
+    if parent.type == "expression_statement":
+        return None
+
+    # a) guardado numa variável: v = f()  ->  primeiro uso de v DEPOIS da chamada
+    if parent.type == "assignment" and parent.child_by_field_name("right") == call:
+        var = parent.child_by_field_name("left").text.decode()
+        lines = []
+        find_uses(caller.child_by_field_name("body"), var, lines)
+        after = [l for l in lines if l > call_line]
+        if after:
+            return after[0]
+        return None
+
+    # b) usado direto: print(f()), if f():, return f()  ->  a própria linha da chamada
+    return call_line
+
 
 def run_data_analysis(folder):
+    # --- 1. lê os arquivos: guarda as funções e os apelidos de cada módulo ---
     functions = {}
+    aliases = {}                                                    
+    folder_modules = {module_name(f, folder) for f in Path(folder).rglob("*.py")}   
     for file in Path(folder).rglob("*.py"):
         if file.name.startswith("test_"):
             continue
         root = parser.parse(open(file, "rb").read()).root_node
-        find_functions(root, module_name(file, folder), functions)
+        module = module_name(file, folder)                         
+        find_functions(root, module, functions)
+        imports, from_imports = {}, {}                              
+        find_imports(root, imports, from_imports, module, folder_modules)   
+        aliases[module] = from_imports                              
 
+    # --- 2. para cada chamada do controle, monta os pares de parâmetro ---
     pairs = []
     for de, para in run_control_analysis(folder):
         if para not in functions:
             continue
-        function = functions[para]
-        body = function.child_by_field_name("body")          # só o corpo, não a linha do def
-        for name in parameter_names(function):
+        callee = functions[para]
+        body = callee.child_by_field_name("body")
+        short = para.split(".")[-1]                  # "ler_modo"
+
+        #  acha a chamada na função de origem
+        origin, call_line = de.rsplit(":L", 1)          # "controle.ciclo", "16"
+        call_line = int(call_line)
+        caller = functions.get(origin)                   # None se a chamada estiver fora de função
+        args = []
+        call = None
+        if caller is not None:
+           
+            caller_module = origin.rsplit(".", 1)[0]     # "controle"
+            names = {short}
+            for used, (mod, func) in aliases.get(caller_module, {}).items():
+                if func == short:
+                    names.add(used)                      # apelido, ex.: "lm"
+            calls = []
+            find_call(caller, call_line, names, calls)
+            if calls:
+                call = calls[0]
+                for a in call.child_by_field_name("arguments").children:
+                    if a.type not in ("(", ")", ","):
+                        args.append(a)
+
+        for i, name in enumerate(parameter_names(callee)):
             lines = []
             find_uses(body, name, lines)
-            if lines:
-                pairs.append(("parametro", name, de, f"{para}:L{lines[0]}"))
+            if not lines:
+                continue
+            definition = de                               # padrão: a linha da chamada
+            #  se o argumento for uma variável, procura a última definição dela
+            if i < len(args) and args[i].type == "identifier":
+                line = last_def(caller, args[i].text.decode(), call_line)
+                if line is not None:
+                    definition = f"{origin}:L{line}"
+            pairs.append(("parametro", name, definition, f"{para}:L{lines[0]}"))
+                # retorno: cada return do chamado -> onde o resultado é usado em quem chama ---
+        if call is not None:
+            use = return_use(call, caller, call_line)
+            if use is not None:
+                returns = []
+                find_returns(body, returns)
+                for r in returns:
+                    pairs.append(("retorno", short, f"{para}:L{r}", f"{origin}:L{use}"))
     return pairs
 
 
