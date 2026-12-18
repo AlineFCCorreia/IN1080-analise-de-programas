@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 from control_coupling import run_control_analysis
-from run_instrumentation import prepare, run_dynapyt, is_example
+from instrumentation import prepare, run_dynapyt, is_example
 
 
 ROOT = Path(__file__).resolve().parent.parent
