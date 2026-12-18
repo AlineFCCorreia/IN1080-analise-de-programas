@@ -6,6 +6,7 @@ import sys
 from control_coupling import run_control_analysis
 from control_coverage import coverage
 from data_coupling import run_data_analysis
+from data_coverage import global_coverage
 
 ROOT = Path(__file__).resolve().parent.parent       # a raiz do repo
 FOLDERS = [ROOT / "exemplos_acoplamento", ROOT / "exemplos_gerados"]
@@ -28,8 +29,6 @@ def evaluate_coupling(example):
     false_positives = found - expected - outside       # achados que não eram esperados
     outside_found = found & outside          # fora do escopo que o analisador achou
     return expected, false_negatives, false_positives, outside, outside_found
-
-
 
 def evaluate_coverage(example):
     """Pares cobertos pela ferramenta × campo "coberto" do gabarito."""
@@ -58,6 +57,17 @@ def evaluate_data(example):
     false_positives = found - expected - outside
     explained = {p: known[p] for p in false_positives if p in known}   # sobras que o gabarito já previa
     return expected, false_negatives, false_positives, explained
+
+def evaluate_global_coverage(example):
+    """Pares de global cobertos pela ferramenta × campo "coberto" do gabarito."""
+    gabarito = load_gabarito(example)
+    expected = {(d["var"], d["def"], d["uso"]) for d in gabarito["dados"]
+                if d["tipo"] == "global" and d["escopo"] == "dentro" and d["coberto"]}
+    covered, not_covered = global_coverage(example)
+
+    false_negatives = expected - covered      # o gabarito diz coberto, a ferramenta diz que não
+    false_positives = covered - expected      # a ferramenta diz coberto, o gabarito diz que não
+    return expected, false_negatives, false_positives
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
@@ -119,3 +129,20 @@ if __name__ == "__main__":
                 print(f"    sobrou:  {tipo:9} {var:18} {d} -> {u}{motivo}")
         print(f"\nAcoplamento de dados: {total - missing} de {total} pares esperados encontrados, "
               f"{errors} erros ({n_explained} sobras previstas no gabarito)")
+
+        print("\n------- Cobertura de global -------")
+        total = missing = errors = 0
+        for example in examples:
+            expected, fn, fp = evaluate_global_coverage(example)
+            if not expected and not fn and not fp:          # exemplo sem global: não mostra
+                continue
+            total += len(expected)
+            missing += len(fn)
+            errors += len(fn) + len(fp)
+            status = "ok" if not fn and not fp else "ERRO"
+            print(f"{example.name:34} {status}")
+            for var, d, u in sorted(fn):
+                print(f"    faltou:  {var:18} {d} -> {u}")
+            for var, d, u in sorted(fp):
+                print(f"    sobrou:  {var:18} {d} -> {u}")
+        print(f"\nCobertura de global: {total - missing} de {total} pares cobertos identificados, {errors} erros")
