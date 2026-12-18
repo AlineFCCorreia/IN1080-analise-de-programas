@@ -5,6 +5,7 @@ import sys
 
 from control_coupling import run_control_analysis
 from control_coverage import coverage
+from data_coupling import run_data_analysis
 
 ROOT = Path(__file__).resolve().parent.parent       # a raiz do repo
 FOLDERS = [ROOT / "exemplos_acoplamento", ROOT / "exemplos_gerados"]
@@ -41,7 +42,22 @@ def evaluate_coverage(example):
     false_positives = covered - expected      # a ferramenta diz coberto, o gabarito diz que não
     return expected, false_negatives, false_positives
 
+def evaluate_data(example):
+    """Pares de dados estáticos × campo "dados" do gabarito."""
+    gabarito = load_gabarito(example)
 
+    def key(d):
+        return (d["tipo"], d["var"], d["def"], d["uso"])
+
+    expected = {key(d) for d in gabarito["dados"] if d["escopo"] == "dentro"}
+    outside = {key(d) for d in gabarito["dados"] if d["escopo"] == "fora"}
+    known = {key(d): d["categoria"] for d in gabarito.get("nao_esperados", []) if "tipo" in d}
+    found = set(run_data_analysis(example))
+
+    false_negatives = expected - found
+    false_positives = found - expected - outside
+    explained = {p: known[p] for p in false_positives if p in known}   # sobras que o gabarito já previa
+    return expected, false_negatives, false_positives, explained
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
@@ -82,3 +98,24 @@ if __name__ == "__main__":
             for de, para in sorted(fp):
                 print(f"    sobrou:  {de} -> {para}") 
         print(f"\nCobertura de controle: {total - missing} de {total} pares cobertos identificados, {errors} erros")
+
+        print("\n------- Acoplamento de dados -------")
+        total = missing = errors = n_explained = 0
+        for example in examples:
+            if not load_gabarito(example)["dados"]:          # sem dados anotados: fica de fora
+                continue
+            expected, fn, fp, explained = evaluate_data(example)
+            total += len(expected)
+            missing += len(fn)
+            errors += len(fn) + len(fp)
+            n_explained += len(explained)
+            status = "ok" if not fn and not fp else "ERRO"
+            print(f"{example.name:34} {status}")
+            for tipo, var, d, u in sorted(fn):
+                print(f"    faltou:  {tipo:9} {var:18} {d} -> {u}")
+            for p in sorted(fp):
+                tipo, var, d, u = p
+                motivo = f"  (previsto: {explained[p]})" if p in explained else ""
+                print(f"    sobrou:  {tipo:9} {var:18} {d} -> {u}{motivo}")
+        print(f"\nAcoplamento de dados: {total - missing} de {total} pares esperados encontrados, "
+              f"{errors} erros ({n_explained} sobras previstas no gabarito)")
