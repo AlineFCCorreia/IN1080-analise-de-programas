@@ -112,8 +112,8 @@ if __name__ == "__main__":
         print("\n------- Acoplamento de dados -------")
         total = missing = errors = n_explained = 0
         for example in examples:
-            if not load_gabarito(example)["dados"]:          # sem dados anotados: fica de fora
-                continue
+            # if not load_gabarito(example)["dados"]:          # sem dados anotados: fica de fora
+            #     continue
             expected, fn, fp, explained = evaluate_data(example)
             total += len(expected)
             missing += len(fn)
