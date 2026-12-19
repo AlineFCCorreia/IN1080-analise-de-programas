@@ -1,24 +1,39 @@
 # Acoplamento de controle e de dados entre módulos Python
 
-Ferramenta que encontra os **acoplamentos entre módulos** de um programa Python
-e mede **quais deles os testes exercitam**, como pede o objetivo 6.4.4.d da
-DO-178C (cobertura de acoplamento de controle e de dados).
+**Universidade Federal de Pernambuco**  
+**Centro de Informática**  
+**Disciplina:** IN1080-2026.2 - Análise de Programas  
+**Professor:** Leopoldo Teixeira  
+**Aluna:** Aline Franciele Correia da Silva - afcs@cin.ufpe.br
 
-Trabalho da disciplina IN1080 – Análise de Programas (CIn/UFPE).
+Esta ferramenta identifica os **acoplamentos entre módulos** de um programa Python
+e mede **quais deles são exercitados pelos testes**, conforme o objetivo 6.4.4.d
+da DO-178C (cobertura de acoplamento de controle e de dados).
 
-## O que ela faz
+## Funcionalidades
 
-| | o que é | como |
+| Análise | Definição | Técnica |
 |---|---|---|
-| **Acoplamento de controle** | o módulo A chama uma função do módulo B | estática (tree-sitter) |
-| **Acoplamento de dados** | um valor definido em A é usado em B: por **parâmetro**, por **retorno** ou por **variável global** (pares def-uso de Jin & Offutt) | estática (tree-sitter) |
-| **Cobertura** | quais desses pares aconteceram ao rodar os testes | dinâmica (DynaPyt) |
+| **Acoplamento de controle** | Um módulo invoca uma função definida em outro módulo. | Análise estática (tree-sitter) |
+| **Acoplamento de dados** | Um valor definido em um módulo é utilizado em outro, por meio de **parâmetro**, **valor de retorno** ou **variável global** (pares definição-uso, conforme Jin & Offutt). | Análise estática (tree-sitter) |
+| **Cobertura** | Identificação dos pares exercitados durante a execução da suíte de testes. | Análise dinâmica (DynaPyt) |
 
-Exemplo de saída (acoplamento de controle):
+### Exemplo de saída (acoplamento de controle)
 ```
 controle.ciclo:L12 -> sensores.ler
 ```
-= na linha 12 de `controle.py`, dentro de `ciclo`, há uma chamada a `ler` de `sensores.py`.
+Na linha 12 de `controle.py`, dentro da função `ciclo`, há uma chamada à
+função `ler` de `sensores.py`.
+
+### Exemplo de saída (acoplamento de dados)
+```
+parametro pressao_total  controle.ciclo:L15 -> velocidade.calcular:L3
+retorno   calcular       velocidade.calcular:L5 -> controle.ciclo:L16
+```
+O parâmetro `pressao_total` é definido em `controle.py` e passado na chamada
+da linha 15; seu primeiro uso em `velocidade.calcular` ocorre na linha 3.
+O valor retornado na linha 5 de `velocidade.py` é usado na linha 16 de
+`controle.py`.
 
 ## Instalação
 
@@ -72,6 +87,75 @@ python analisador/data_coverage.py <pasta>      # um exemplo, um projeto ou uma 
 python gerar_combinacoes.py      # apaga e recria exemplos_gerados/
 ```
 
+## Formato do gabarito
+
+Cada exemplo fica em uma pasta própria, com os módulos Python e um
+`gabarito.json` que descreve o resultado esperado. Exemplo (ex02, resumido):
+
+```json
+{
+  "exemplo": "ex02_dados_parametro",
+  "descricao": "Parâmetro (só o primeiro uso) e retorno; R1 inalcançável",
+  "entrada": "controle.ciclo",
+  "suite": ["ciclo()"],
+  "controle": [
+    {"
+        id": "C1", 
+        "de": "controle.ciclo:L15", 
+        "para": "velocidade.calcular",
+        "coberto": true, 
+        "escopo": "dentro"}
+  ],
+  "dados": [
+    {
+        "id": "P1", "tipo": "parametro", "var": "pressao_total",
+        "def": "controle.ciclo:L15", "uso": "velocidade.calcular:L3",
+         "coberto": true, "escopo": "dentro"}
+  ],
+  "nao_esperados": [
+    {  
+        "categoria": "inviavel",
+        "motivo": "120.0 < 101.3 é sempre falso; R1 inalcançável a partir da entrada",
+        "tipo": "retorno", "var": "calcular",
+        "def": "velocidade.calcular:L4", 
+        "uso": "controle.ciclo:L16"}
+  ]
+}
+```
+
+| Campo | Significado |
+|---|---|
+| `entrada` | Função a partir da qual o exemplo é executado. |
+| `suite` | Chamadas executadas pela análise dinâmica quando o exemplo não tem testes pytest. |
+| `controle` | Pares de controle esperados: `de` (módulo.função:linha da chamada) e `para` (função chamada). |
+| `dados` | Pares de dados esperados: `tipo` (`parametro`, `retorno` ou `global`), `var`, `def` (onde o valor é definido) e `uso` (onde é usado). |
+| `coberto` | Indica se a suíte do exemplo exercita o par. |
+| `escopo` | `dentro`: a ferramenta deve encontrar o par. `fora`: o par existe, mas está fora do escopo declarado (ex.: métodos de objeto) e não é contado como erro. |
+| `nao_esperados` | Pares que uma análise poderia relatar, mas que **não** são acoplamentos esperados. Cada um tem uma `categoria` e um `motivo`. |
+
+### Categorias de `nao_esperados`
+
+| Categoria | Significado |
+|---|---|
+| `erro` | Par que nenhuma análise correta deve relatar (ex.: chamada interna ao mesmo módulo, em ex07 e ex13; acoplamento transitivo, em ex08). |
+| `ingenuo` | Par que uma análise ingênua relataria, mas que o critério exclui. Ex.: em ex02, `pressao_total` é usado nas linhas 3 e 5 de `velocidade.calcular`; só o primeiro uso (L3) forma par. |
+| `inviavel` | Par cujo caminho nunca é executado. Uma análise que não considera caminhos o relata. Ex.: em ex02, a condição `120.0 < 101.3` é sempre falsa, então o retorno da linha 4 nunca ocorre. |
+| `sem_ordem` | Par de global que exigiria uma ordem de chamadas que nunca ocorre. Uma análise que não considera a ordem o relata (ex05 e ex06). |
+| `interna_opaca` | Par relatado por uma análise que trata funções internas do módulo como caixa-preta: a definição fica na linha da chamada interna, e não onde o valor é produzido (ex07: `sensores.ler:L8` em vez de `sensores._filtrar:L3`). |
+
+## Como ler a avaliação
+
+O `evaluate.py` compara o que a ferramenta encontra com o gabarito:
+
+- **faltou** (falso negativo): par esperado que a ferramenta não encontrou;
+- **sobrou** (falso positivo): par encontrado que o gabarito não esperava;
+- **sobra prevista**: sobra que consta em `nao_esperados`. A saída mostra a
+  categoria, por exemplo `(previsto: inviavel)`. Trata-se de uma limitação
+  conhecida e declarada, não de um erro inesperado.
+
+Pares com `escopo: fora` não entram nessas contas e são informados à parte
+("Fora do escopo de controle: 0 de 7 encontrados").
+
 ## Estrutura
 
 ```
@@ -99,6 +183,11 @@ exemplo_pytest/         exemplo com suíte pytest
 | Acoplamento de dados | 50/54 (4 faltas e 7 sobras, todas explicadas) | 21/21 |
 | Cobertura de globais | 7/7 | — |
 
+A tabela mede se a ferramenta acerta (comparando com o gabarito), não a
+cobertura dos testes. A cobertura em si é menor: 51 de 55 pares de controle
+e 7 de 15 de globais, porque alguns exemplos têm de propósito pares que os
+testes não executam.
+
 **Estudo de caso, [python-fire](https://github.com/google/python-fire):** 90 pares
 de controle e 298 de dados encontrados em 0,4 s. A suíte do fire (14 de 16
 arquivos de teste) cobre 56 dos 90 pares de controle (62%).
@@ -118,6 +207,7 @@ arquivos de teste) cobre 56 dos 90 pares de controle (62%).
   nunca acontecem em execução.
 - **Cobertura dinâmica de parâmetro e retorno**: não implementada (trabalho futuro).
 - O DynaPyt deixa a execução ~100× mais lenta.
+- Duas execuções ao mesmo tempo atrapalham uma à outra (usam a mesma pasta `_instrumentado/`).
 
 ## Referências
 
