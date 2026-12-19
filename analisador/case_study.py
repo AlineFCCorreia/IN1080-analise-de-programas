@@ -82,6 +82,7 @@ def main():
     out = ROOT / "resultados" / f"{project.name}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps({
+        "modulos": sorted(modules),
         "controle": sorted(control),
         "dados": sorted(data),
         "cobertos": sorted(covered),
