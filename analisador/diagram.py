@@ -1,7 +1,7 @@
 # Diagramas dos acoplamentos entre módulos, a partir de resultados/<projeto>.json.
 # Controle: cada seta mostra cobertos/total e a cor indica a cobertura.
 # Dados: cada seta vai da definição ao uso e mostra quantos pares há de cada tipo (P, R, G);
-# se a cobertura de globais foi medida (case_study --globais), as setas G são coloridas por ela.
+# se a cobertura de globais foi medida (case_study --cobertura globais ou completo), as setas G são coloridas por ela.
 # Uso: python analisador/diagram.py resultados/<projeto>.json
 import json
 import sys

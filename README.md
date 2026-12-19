@@ -74,13 +74,44 @@ python analisador/control_coverage.py exemplo_pytest     # um projeto com testes
 A pasta é executada se tiver testes (`test_*.py`, `*_test.py`, `tests/`),
 rodados com pytest, ou um `gabarito.json` com o campo `suite`.
 A cópia instrumentada fica em `_instrumentado/`; o código original não é alterado.
-Cada execução tem limite de 600 s (projetos grandes: ver o estudo de caso).
+Cada execução tem limite de 600 s (projetos grandes: ver Estudo de caso).
 
 ### Cobertura de globais
 ```
 python analisador/data_coverage.py              # as duas pastas de exemplos
 python analisador/data_coverage.py <pasta>      # um exemplo, um projeto ou uma pasta de exemplos
 ```
+
+### Estudo de caso (projeto real)
+```
+python analisador/case_study.py <pasta> [--cobertura controle|globais|completo] [--paralelo N] [--timeout S]
+```
+- `controle` (padrão): análise estática e cobertura de controle;
+- `globais`: mede só as globais e completa um resultado de controle já salvo;
+- `completo`: os dois, em sequência (a suíte roda duas vezes).
+
+Cada arquivo de teste roda num processo separado, `--paralelo` por vez, com
+limite de `--timeout` segundos (padrão 7200). O resultado fica em
+`resultados/<pasta>.json`.
+
+### Diagramas
+```
+python analisador/diagram.py resultados/<pasta>.json
+```
+Gera `<pasta>_controle.md` e `<pasta>_dados.md` (Mermaid): cada seta liga dois
+módulos e tem a cor da cobertura (verde: tudo coberto; amarelo: parte; vermelho: nada).
+
+### Como reproduzir o estudo de caso do fire
+```
+git clone https://github.com/google/python-fire ..\python-fire
+cd ..\python-fire; git checkout 716bbc2; cd -
+mkdir ..\estudo_fire; Copy-Item -Recurse ..\python-fire\fire ..\estudo_fire\fire
+Remove-Item ..\estudo_fire\fire\*fuzz_test.py
+python analisador/case_study.py ..\estudo_fire --paralelo 6 --timeout 21600
+```
+Os testes de fuzz (hypothesis) foram removidos por serem lentos demais sob DynaPyt.
+A suíte completa levou cerca de 2h40 (com apenas controle) com 6 processos em paralelo.
+
 
 ### Gerar os exemplos combinados
 ```
@@ -160,6 +191,7 @@ Pares com `escopo: fora` não entram nessas contas e são informados à parte
 
 ```
 analisador/
+  case_study.py         estudo de caso num projeto real (um processo por arquivo de teste)
   control_coupling.py   acoplamento de controle (estático)
   data_coupling.py      acoplamento de dados: parâmetro, retorno, global (estático)
   dynamic_calls.py      análise DynaPyt: registra as chamadas que aconteceram
@@ -167,11 +199,14 @@ analisador/
   instrumentation.py    copia, instrumenta e executa com DynaPyt
   control_coverage.py   cobertura de controle (estático × dinâmico)
   data_coverage.py      cobertura de globais
+  diagram.py            diagramas Mermaid de acoplamento e cobertura entre módulos
   evaluate.py           compara tudo com os gabaritos
   utils.py
 exemplos_acoplamento/   32 exemplos revisados à mão, cada um com gabarito.json
 exemplos_gerados/       35 exemplos gerados (7 formas de import × 5 lugares da chamada)
 exemplo_pytest/         exemplo com suíte pytest
+exemplo_ex10_pytest/    ex10 (adaptado de Wu et al.) com testes pytest: 100% de controle, 2/6 de globais
+resultados/             saídas do estudo de caso (JSON e diagramas)
 ```
 
 ## Resultados
@@ -189,16 +224,22 @@ e 7 de 15 de globais, porque alguns exemplos têm de propósito pares que os
 testes não executam.
 
 **Estudo de caso, [python-fire](https://github.com/google/python-fire):** 90 pares
-de controle e 298 de dados encontrados em 0,4 s. A suíte do fire (14 de 16
-arquivos de teste) cobre 56 dos 90 pares de controle (62%).
+de controle e 298 de dados encontrados em 0,4 s. A suíte completa do fire
+(19 arquivos de teste, cerca de 2h40 sob DynaPyt) cobre 67 dos 90 pares de
+controle (74%). Os não cobertos estão quase todos em `fire.console`.
 
 ## Limitações (o que fica de fora de propósito)
 
 - **Métodos de objeto** (`obj.metodo()`): não inferimos o tipo de `obj`.
-  No fire: 8 de 65 chamadas entre módulos perdidas.
+  No fire: 20 das 22 chamadas entre módulos perdidas (métodos de `FireTrace`).
 - **Função guardada em variável / callback** (`f = mod.g; f()`). No fire: 1.
 - **Reexportação em `__init__.py`** (`from pkg.core import X`). No fire: 1.
-- **Caminhos**: a análise de dados não usa CFG. Pode inventar pares que só
+- **Reflexão**: o fire chama funções do usuário por nome, em tempo de execução
+  (95 chamadas para os componentes dos testes). Isso não é acoplamento entre
+  módulos da biblioteca e fica fora da contagem acima.
+- **Reexportação em `__init__.py`** (`from pkg.core import X`). No fire: 1.
+- **Caminhos e chamadas internas**: a análise de dados não usa CFG nem é
+  interprocedural (trabalho futuro). Pode inventar pares que só
   existem em caminhos inviáveis (sobras previstas) e perder pares que dependem
   do caminho (ex11: 2 faltas).
 - **Função interna do mesmo módulo** (`ler()` que devolve `_filtrar()`): o par
