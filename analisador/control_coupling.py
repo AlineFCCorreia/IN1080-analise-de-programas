@@ -7,6 +7,7 @@ import tree_sitter_python as tspython
 from tree_sitter import Language, Parser
 from pathlib import Path
 from utils import is_test_file
+import sys
 
 PY = Language(tspython.language())
 parser = Parser(PY)
@@ -162,7 +163,12 @@ def run_control_analysis(folder):
     return pairs
 
 if __name__ == "__main__":
-    for pasta in sorted(Path("exemplos_acoplamento").glob("ex*")):
+    sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) == 2:                                   # uma pasta: um exemplo ou um projeto
+        pastas = [Path(sys.argv[1])]
+    else:                                                    # nada indicado: todos os exemplos
+        pastas = sorted(Path("exemplos_acoplamento").glob("ex*"))
+    for pasta in pastas:
         print(f"=== {pasta.name} ===")
         for de, para in run_control_analysis(pasta):
             print(f"{de} -> {para}")

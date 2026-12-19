@@ -2,6 +2,7 @@
 from pathlib import Path
 from control_coupling import parser, module_name, run_control_analysis, find_imports
 from utils import is_test_file
+import sys
 
 def find_functions(node, module, functions):
     """Guarda cada função do arquivo: functions['velocidade.calcular'] = nó function_definition."""
@@ -237,7 +238,13 @@ def run_data_analysis(folder):
 
 
 if __name__ == "__main__":
-    for pasta in sorted(Path("exemplos_acoplamento").glob("ex*")):
+    sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) == 2:
+        pastas = [Path(sys.argv[1])]
+    else:
+        pastas = sorted(Path("exemplos_acoplamento").glob("ex*"))
+    for pasta in pastas:
         print(f"=== {pasta.name} ===")
         for tipo, var, d, u in run_data_analysis(pasta):
             print(f"{tipo:9} {var:18} {d} -> {u}")
+            
