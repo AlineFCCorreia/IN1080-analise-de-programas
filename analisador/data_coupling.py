@@ -62,24 +62,31 @@ def last_def(function, name, before):
     return None
 
 
-def find_returns(node, lines):
-    """Guarda a linha de cada `return <valor>` (um `return` sozinho não devolve valor)."""
-    if node.type == "return_statement" and len(node.children) > 1:     # filhos: "return" e o valor
-        lines.append(node.start_point[0] + 1)
+def find_returns(node, returns):
+    """Guarda o nó de cada `return <valor>`."""
+    if node.type == "return_statement" and len(node.children) > 1:
+        returns.append(node)
     for child in node.children:
-        find_returns(child, lines)
+        find_returns(child, returns)
 
 
 def return_use(call, caller, call_line):
     """Onde o resultado da chamada é usado em quem chama (None = não é usado)."""
+    node = call
     parent = call.parent
+
+    # sobe pelos nós que só REPASSAM o valor: parênteses e os ramos de um ternário
+    while (parent.type == "parenthesized_expression"
+           or (parent.type == "conditional_expression" and parent.named_children[1] != node)):
+        node = parent
+        parent = parent.parent
 
     # c) a chamada está sozinha na linha: o resultado é jogado fora
     if parent.type == "expression_statement":
         return None
 
     # a) guardado numa variável: v = f()  ->  primeiro uso de v DEPOIS da chamada
-    if parent.type == "assignment" and parent.child_by_field_name("right") == call:
+    if parent.type == "assignment" and parent.child_by_field_name("right") == node:
         var = parent.child_by_field_name("left").text.decode()
         lines = []
         find_uses(caller.child_by_field_name("body"), var, lines)
@@ -211,7 +218,13 @@ def run_data_analysis(folder):
             if use is not None:
                 returns = []
                 find_returns(body, returns)
-                for r in returns:
+                for ret in returns:
+                    r = ret.start_point[0] + 1                      # a linha do return
+                    value = ret.children[1]                          # o que vem depois do "return"
+                    if value.type == "identifier":                   # return y: procura onde y recebeu valor
+                        line = last_def(callee, value.text.decode(), r)
+                        if line is not None:
+                            r = line
                     pairs.append(("retorno", short, f"{para}:L{r}", f"{origin}:L{use}"))
 
     # global: toda escrita x toda leitura da mesma variável, em módulos diferentes
