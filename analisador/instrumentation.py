@@ -69,6 +69,14 @@ def write_suite(dest):
     (dest / "_suite.py").write_text(code, encoding="utf-8")
     return source
 
+def write_suite_for(dest, test_file):
+    """Escreve _suite_<nome>.py que roda só um arquivo de teste."""
+    name = test_file.stem                                    # ex.: "core_test" (de fire/core_test.py)
+    rel = test_file.relative_to(dest).as_posix()
+    code = f'import pytest\npytest.main(["-q", "-p", "no:cacheprovider", {rel!r}])\n'
+    (dest / f"_suite_{name}.py").write_text(code, encoding="utf-8")
+    return f"_suite_{name}.py"
+
 
 def prepare(example):
     """Copia o exemplo para _instrumentado/<nome> e escreve o _suite.py."""
@@ -80,29 +88,35 @@ def prepare(example):
     return dest
 
 
-def run_dynapyt(dest, analysis=ANALYSIS):
+def run_dynapyt(dest, analysis=ANALYSIS, timeout=600, entry="_suite.py",
+                output_name="_result.json", instrument=True):
     """Instrumenta a cópia, roda a suíte e devolve o que a análise registrou.""" 
     dest = dest.resolve()
-    output = dest / "_result.json"
+    output = dest / output_name
     env = dict(os.environ,
                PYTHONPATH=str(ANALYSER),        # para o DynaPyt achar as análises.
                ROOT=str(dest),                    # a raiz do exemplo (para o module_name)
                OUTPUT=str(output))                   # onde a análise grava o JSON
 
-    # 1. instrumentar cada .py do exemplo (menos o _suite.py)
-    for file in dest.rglob("*.py"):
-        if file.name != "_suite.py" and not is_test_file(file):
-            result = subprocess.run([sys.executable, "-m", "dynapyt.instrument.instrument",
-                                     "--files", str(file), "--analysis", analysis],
-                                    env=env, capture_output=True, text=True)
-            if result.returncode != 0:
-                print(f"    aviso: não consegui instrumentar {file.relative_to(dest)}")
-                print(result.stderr[-1000:])
+    # 1. instrumentar cada .py do exemplo (menos o _suite)
+    if instrument:
+        for file in dest.rglob("*.py"):
+            if not file.name.startswith("_suite") and not is_test_file(file):
+                result = subprocess.run([sys.executable, "-m", "dynapyt.instrument.instrument",
+                                        "--files", str(file), "--analysis", analysis],
+                                        env=env, capture_output=True, text=True)
+                if result.returncode != 0:
+                    print(f"    aviso: não consegui instrumentar {file.relative_to(dest)}")
+                    print(result.stderr[-1000:])
 
     # 2. rodar a suíte com a análise
-    result = subprocess.run([sys.executable, "-m", "dynapyt.run_analysis",
-                             "--entry", "_suite.py", "--analysis", analysis],
-                            cwd=dest, env=env, capture_output=True, text=True, timeout=600)
+    try:
+        result = subprocess.run([sys.executable, "-m", "dynapyt.run_analysis",
+                                 "--entry", entry, "--analysis", analysis],
+                                cwd=dest, env=env, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        print(f"    aviso: {entry} passou de {timeout}s em {dest.name}")
+        return None                                # None = não terminou; [] = terminou sem chamadas
     if result.returncode != 0:                      # erro, ou (com pytest) algum teste falhou
         print(f"    aviso: a suíte terminou com código {result.returncode} em {dest.name}")
         print(result.stderr[-1500:])
