@@ -1,6 +1,7 @@
 # Diagramas dos acoplamentos entre módulos, a partir de resultados/<projeto>.json.
 # Controle: cada seta mostra cobertos/total e a cor indica a cobertura.
-# Dados: cada seta vai da definição ao uso e mostra quantos pares há de cada tipo (P, R, G).
+# Dados: cada seta vai da definição ao uso e mostra quantos pares há de cada tipo (P, R, G);
+# se a cobertura de globais foi medida (case_study --globais), as setas G são coloridas por ela.
 # Uso: python analisador/diagram.py resultados/<projeto>.json
 import json
 import sys
@@ -37,14 +38,14 @@ def edge_of(origin, target, modules):
 
 def mermaid(edges, label, style, dashed=False):
     """edges: {(origem, destino): ...}. label e style recebem (aresta, valor) e devolvem texto."""
-    used = sorted({m for edge in edges for m in edge})
+    used = sorted({m for edge in edges for m in edge[:2]})
     arrow = "-.->" if dashed else "-->"
     lines = ["```mermaid", "graph LR"]
     for m in used:
         lines.append(f'  {node_id(m)}["{m}"]')
     styles = []
     for i, (edge, value) in enumerate(sorted(edges.items())):
-        origin, target = edge
+        origin, target = edge[:2]
         lines.append(f'  {node_id(origin)} {arrow}|"{label(edge, value)}"| {node_id(target)}')
         styles.append(f"  linkStyle {i} {style(edge, value)}")
     return "\n".join(lines + styles + ["```"]) + "\n"
@@ -66,19 +67,32 @@ def control_diagram(result, modules):
 
 
 def data_diagram(result, modules):
-    counts = {}                                            # aresta -> Counter de tipos
+    """Uma seta cinza por par de módulos com P e R; se a cobertura de globais foi medida,
+    uma seta à parte para G, colorida pela cobertura (como no controle)."""
+    measured = result.get("globais_cobertos")              # None: globais não foram medidas
+    covered_globals = {tuple(g) for g in measured or []}
+    edges = {}                                             # (origem, destino, grupo) -> Counter
     for tipo, var, d, u in result["dados"]:
         edge = edge_of(d, u, modules)                      # da definição para o uso
         if edge is None:
             continue
-        counts.setdefault(edge, Counter())[tipo] += 1
+        group = "G" if tipo == "global" and measured is not None else "PR"
+        c = edges.setdefault((*edge, group), Counter())
+        c[tipo] += 1
+        if group == "G" and (var, d, u) in covered_globals:
+            c["cobertos"] += 1
 
     def label(edge, c):
+        if edge[2] == "G":
+            return f"G {c['cobertos']}/{c['global']}"
         return " ".join(f"{LETTER[t]}{c[t]}" for t in LETTER if c[t])
 
-    return mermaid(counts, label=label,
-                   style=lambda e, c: f"stroke:{GRAY},stroke-width:{min(1 + sum(c.values()), 6)}px",
-                   dashed=True)
+    def style(edge, c):
+        n = sum(c[t] for t in LETTER)
+        stroke = color(c["cobertos"], c["global"]) if edge[2] == "G" else GRAY
+        return f"stroke:{stroke},stroke-width:{min(1 + n, 6)}px"
+
+    return mermaid(edges, label=label, style=style, dashed=True)
 
 
 def main():

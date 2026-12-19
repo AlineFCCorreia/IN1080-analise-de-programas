@@ -6,16 +6,10 @@ from instrumentation import prepare, run_dynapyt, is_example, ROOT
 
 FOLDERS = [ROOT / "exemplos_acoplamento", ROOT / "exemplos_gerados"]
 
-def global_coverage(example):
-    """Cobertura de dados (global): quais pares estáticos a suíte exercitou. (LastDef)."""
-    static = {(var, d, u) for tipo, var, d, u in run_data_analysis(example) if tipo == "global"}
-    if not static:
-        return set(), set()
+def last_def_pairs(static, events):
+    """Pares (variável, última escrita, leitura) que aconteceram nos eventos do DynaPyt (LastDef)."""
     def_var = {d: var for var, d, u in static}      # onde há escrita de global -> qual variável
     use_var = {u: var for var, d, u in static}      # onde há leitura de global -> qual variável
-
-    dest = prepare(example)
-    events = run_dynapyt(dest, "dynamic_globals.DynamicGlobals")
 
     last_def = {}                                   # variável -> onde foi escrita por último
     dynamic = set()
@@ -26,11 +20,22 @@ def global_coverage(example):
             var = use_var[where]
             if var in last_def:
                 dynamic.add((var, last_def[var], where))   # o par: (variável, última escrita, esta leitura)
+    return dynamic
+
+
+def global_coverage(example):
+    """Cobertura de dados (global): quais pares estáticos a suíte exercitou. (LastDef)."""
+    static = {(var, d, u) for tipo, var, d, u in run_data_analysis(example) if tipo == "global"}
+    if not static:
+        return set(), set()
+
+    dest = prepare(example)
+    events = run_dynapyt(dest, "dynamic_globals.DynamicGlobals")
+    dynamic = last_def_pairs(static, events)
 
     covered = static & dynamic
     not_covered = static - dynamic
     return covered, not_covered
-
 
 def report(example):
     """Imprime a cobertura de globais de um exemplo e devolve (cobertos, total)."""
