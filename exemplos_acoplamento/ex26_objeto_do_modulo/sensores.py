@@ -7,7 +7,7 @@ class Sensor:
         print("leitura", self.valor)
 
 
-radar = Sensor()
+radar = Sensor()                # G1 (definicao da global)
 
 
 def criar():

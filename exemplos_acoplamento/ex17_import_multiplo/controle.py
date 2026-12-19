@@ -4,7 +4,7 @@
 #   Controle: C1 controle -> sensores
 #             C2 controle -> velocidade
 #     (os dois modulos importados na MESMA linha: import sensores, velocidade)
-#   Dados: nenhum (as funcoes nao recebem argumentos e o retorno nao e usado).
+#   Dados: nenhum (as funcoes nao recebem argumentos e o retorno nao e usado, pronto() nao e chamado).
 import sensores, velocidade
 
 

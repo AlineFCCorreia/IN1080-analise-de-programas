@@ -37,6 +37,14 @@
       "uso": "velocidade.processar:L3",
       "coberto": true,
       "escopo": "dentro"
-    }
+    },
+    {
+      "id": "O1", 
+      "tipo": "retorno", 
+      "var": "Sensor", 
+      "def": "sensores.Sensor.__init__:L4", 
+      "uso": "controle.ciclo:L15", 
+      "coberto": true, 
+      "escopo": "fora"}
   ]
 }

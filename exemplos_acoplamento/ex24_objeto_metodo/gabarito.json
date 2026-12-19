@@ -21,5 +21,14 @@
       "escopo": "fora"
     }
   ],
-  "dados": []
+      "dados": [
+      {
+        "id": "O1", 
+        "tipo": "retorno", 
+        "var": "Sensor", 
+        "def": "sensores.Sensor.__init__:L4", 
+        "uso": "controle.ciclo:L13", 
+        "coberto": true, 
+        "escopo": "fora"}
+  ]
 }

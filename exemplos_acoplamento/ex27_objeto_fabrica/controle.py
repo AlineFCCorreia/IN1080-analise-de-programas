@@ -10,7 +10,7 @@ import sensores
 
 def ciclo():
     s = sensores.criar()    # C1
-    s.ler()                 # C2 (fora do escopo), U1
+    s.ler()                 # C2 (fora do escopo);  U1
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 # ACOPLAMENTOS ESPERADOS
 #   Controle: C1 controle -> app.radar (import app.radar)
 #             C2 app.radar -> app.sensores (import relativo com nome: from .sensores import calibrar)
-#   Dados: nenhum (as funcoes nao recebem argumentos e o retorno nao e usado).
+#   Dados: nenhum (as funcoes nao recebem argumentos e o retorno nao e usado, pronto() nao e chamado).
 import app.radar
 
 
