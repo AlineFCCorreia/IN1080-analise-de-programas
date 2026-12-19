@@ -1,6 +1,6 @@
 # Componente: controle
 # ACOPLAMENTOS ESPERADOS
-#   Controle: C1  controle -> sensores  (chamada de calibrar; o retorno nao gera par separado)
+#   Controle: C1  controle -> sensores  | saida: controle.ciclo:L9 -> sensores.calibrar (chamada de calibrar, o retorno nao gera par separado)
 #   Dados:    nenhum (sem argumentos, sem valor de retorno usado)
 import sensores
 

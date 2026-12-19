@@ -1,6 +1,6 @@
 {
   "exemplo": "ex11_ciclo_importacao",
-  "descricao": "Ex08 com um módulo a mais que fecha um ciclo de importação (só controle anotado)",
+  "descricao": "Ex08 com um módulo a mais que fecha um ciclo de importação",
   "entrada": "controle.ciclo",
   "suite": [
     "ciclo()"
@@ -35,5 +35,22 @@
       "escopo": "dentro"
     }
   ],
-  "dados": []
+    "dados": [
+    {"id": "P1",  "tipo": "parametro", "var": "valor",     "def": "controle.ciclo:L17",     "uso": "sensores.processar:L7",  "coberto": false, "escopo": "dentro"},
+    {"id": "P2",  "tipo": "parametro", "var": "valor",     "def": "controle.ciclo:L17",     "uso": "sensores.processar:L8",  "coberto": true,  "escopo": "dentro"},
+    {"id": "P3",  "tipo": "parametro", "var": "voltas",    "def": "controle.ciclo:L17",     "uso": "sensores.processar:L6",  "coberto": true,  "escopo": "dentro"},
+    {"id": "P4",  "tipo": "parametro", "var": "pressao",   "def": "sensores.processar:L5",  "uso": "velocidade.calcular:L6", "coberto": true,  "escopo": "dentro"},
+    {"id": "P5",  "tipo": "parametro", "var": "voltas",    "def": "sensores.processar:L5",  "uso": "velocidade.calcular:L6", "coberto": true,  "escopo": "dentro"},
+    {"id": "P6",  "tipo": "parametro", "var": "x",         "def": "velocidade.calcular:L6", "uso": "filtro.suavizar:L7",     "coberto": true,  "escopo": "dentro"},
+    {"id": "P7",  "tipo": "parametro", "var": "voltas",    "def": "velocidade.calcular:L5", "uso": "filtro.suavizar:L7",     "coberto": true,  "escopo": "dentro"},
+    {"id": "P8",  "tipo": "parametro", "var": "valor",     "def": "filtro.suavizar:L7",     "uso": "sensores.processar:L7",  "coberto": true,  "escopo": "dentro"},
+    {"id": "P9",  "tipo": "parametro", "var": "valor",     "def": "filtro.suavizar:L7",     "uso": "sensores.processar:L8",  "coberto": true,  "escopo": "dentro"},
+    {"id": "P10", "tipo": "parametro", "var": "voltas",    "def": "filtro.suavizar:L7",     "uso": "sensores.processar:L6",  "coberto": true,  "escopo": "dentro"},
+    {"id": "R1",  "tipo": "retorno",   "var": "processar", "def": "sensores.processar:L5",  "uso": "controle.ciclo:L17",     "coberto": false, "escopo": "dentro"},
+    {"id": "R2",  "tipo": "retorno",   "var": "processar", "def": "sensores.processar:L8",  "uso": "controle.ciclo:L17",     "coberto": true,  "escopo": "dentro"},
+    {"id": "R3",  "tipo": "retorno",   "var": "processar", "def": "sensores.processar:L5",  "uso": "filtro.suavizar:L7",     "coberto": true,  "escopo": "dentro"},
+    {"id": "R4",  "tipo": "retorno",   "var": "processar", "def": "sensores.processar:L8",  "uso": "filtro.suavizar:L7",     "coberto": true,  "escopo": "dentro"},
+    {"id": "R5",  "tipo": "retorno",   "var": "calcular",  "def": "velocidade.calcular:L6", "uso": "sensores.processar:L8",  "coberto": true,  "escopo": "dentro"},
+    {"id": "R6",  "tipo": "retorno",   "var": "suavizar",  "def": "filtro.suavizar:L7",     "uso": "velocidade.calcular:L6", "coberto": true,  "escopo": "dentro"}
+  ]
 }

@@ -21,5 +21,15 @@
       "escopo": "dentro"
     }
   ],
-  "dados": []
+    "dados": [
+    {
+      "id": "R1",
+      "tipo": "retorno",
+      "var": "pronto",
+      "def": "sensores.pronto:L7",
+      "uso": "controle.ciclo:L12",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ]
 }

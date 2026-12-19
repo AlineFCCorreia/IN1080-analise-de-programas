@@ -14,5 +14,15 @@
       "escopo": "fora"
     }
   ],
-  "dados": []
+  "dados": [
+    {
+      "id": "G1",
+      "tipo": "global",
+      "var": "sensores.radar",
+      "def": "sensores:L10",
+      "uso": "controle.ciclo:L11",
+      "coberto": true,
+      "escopo": "dentro"
+    }
+  ]
 }

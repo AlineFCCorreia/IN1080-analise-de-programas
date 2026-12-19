@@ -4,4 +4,4 @@ def calibrar():
 
 
 def pronto():
-    return True
+    return True    # R1

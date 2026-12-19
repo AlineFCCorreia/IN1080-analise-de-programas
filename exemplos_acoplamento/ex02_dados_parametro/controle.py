@@ -6,8 +6,8 @@
 #     P2  controle -> velocidade  argumento 101.3 (D2) -> pressao_estatica em U1
 #   Dados (retorno, last-def-before-return -> first-use-after-call):
 #     R2 -> uso de v no print  (velocidade -> controle)
-#   NAO ESPERADO: pares com U2, porque so o PRIMEIRO uso conta; e R1, porque
-#   120.0 < 101.3 e sempre falso a partir de ciclo() (R1 nunca executa).
+#   NAO ESPERADO: pares com U2, porque so o PRIMEIRO uso conta; 
+#   e R1, porque 120.0 < 101.3 e sempre falso a partir de ciclo() (R1 nunca executa).
 import velocidade
 
 
