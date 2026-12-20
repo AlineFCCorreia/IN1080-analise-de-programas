@@ -104,14 +104,18 @@ módulos e tem a cor da cobertura (verde: tudo coberto; amarelo: parte; vermelho
 ### Como reproduzir o estudo de caso do fire
 ```
 git clone https://github.com/google/python-fire ..\python-fire
-cd ..\python-fire; git checkout 716bbc2; cd -
+git -C ..\python-fire checkout 716bbc2
 mkdir ..\estudo_fire; Copy-Item -Recurse ..\python-fire\fire ..\estudo_fire\fire
 Remove-Item ..\estudo_fire\fire\*fuzz_test.py
 python analisador/case_study.py ..\estudo_fire --paralelo 6 --timeout 21600
+python analisador/case_study.py ..\estudo_fire --paralelo 6 --timeout 21600 --cobertura globais
 ```
-Os testes de fuzz (hypothesis) foram removidos por serem lentos demais sob DynaPyt.
-A suíte completa levou cerca de 2h40 (com apenas controle) com 6 processos em paralelo.
-
+Os dois testes de fuzz foram removidos: eles exercitam só `docstrings.parse` e
+`parser.DefaultParseValue`, e `docstrings` e `parser` não chamam nem leem globais de
+outros módulos do fire, então a exclusão não muda a cobertura. (Eles também dependem
+dos pacotes hypothesis e Levenshtein, não instalados.)
+A suíte completa levou cerca de 2h40 com 6 processos em paralelo na cobertura de
+controle, e cerca de 6h40 na de globais.
 
 ### Gerar os exemplos combinados
 ```
@@ -204,6 +208,7 @@ analisador/
   utils.py
 exemplos_acoplamento/   32 exemplos revisados à mão, cada um com gabarito.json
 exemplos_gerados/       35 exemplos gerados (7 formas de import × 5 lugares da chamada)
+exemplos_limitacoes/    3 programas fora do oráculo: dado em coleção, em atributo e por alias
 exemplo_pytest/         exemplo com suíte pytest
 exemplo_ex10_pytest/    ex10 (adaptado de Wu et al.) com testes pytest: 100% de controle, 2/6 de globais
 resultados/             saídas do estudo de caso (JSON e diagramas)
@@ -223,10 +228,27 @@ cobertura dos testes. A cobertura em si é menor: 51 de 55 pares de controle
 e 7 de 15 de globais, porque alguns exemplos têm de propósito pares que os
 testes não executam.
 
-**Estudo de caso, [python-fire](https://github.com/google/python-fire):** 90 pares
-de controle e 298 de dados encontrados em 0,4 s. A suíte completa do fire
-(19 arquivos de teste, cerca de 2h40 sob DynaPyt) cobre 67 dos 90 pares de
-controle (74%). Os não cobertos estão quase todos em `fire.console`.
+**Estudo de caso, [python-fire](https://github.com/google/python-fire)** (19 arquivos
+de teste, 6 processos em paralelo):
+
+| | encontrados (estático, 0,4 s) | cobertos pela suíte | tempo sob DynaPyt |
+|---|---|---|---|
+| Acoplamento de controle | 90 | 67 (74%) | cerca de 2h40 |
+| Acoplamento de dados | 298 (112 parâmetro, 175 retorno, 11 global) | globais: 7 de 11 (limite inferior) | cerca de 6h40 |
+
+Os pares de controle não cobertos estão quase todos em `fire.console`. Parâmetro e
+retorno não têm cobertura dinâmica.
+
+A cobertura de globais (`--cobertura globais`) cobre 7 dos 11 pares de globais.
+Três arquivos de teste (`core_test`, `fire_test` e `helptext_test`) passaram do
+limite de 6 h nessa medição, embora tenham terminado na de controle (cerca de
+2h30, 2h10 e 1h20), provavelmente porque registrar cada leitura e escrita custa
+mais. Os eventos de um arquivo que não termina são descartados, então 7/11 é um limite inferior.
+Os 4 pares não cobertos estão em módulos testados por esses arquivos:
+
+- `decorators.ACCEPTS_POSITIONAL_ARGS` lida em `helptext` (L197, L337 e L709);
+- `trace.CALLED_CALLABLE` lida em `core._CallAndUpdateTrace:L697`, no ramo de
+  objetos chamáveis que não são classes nem funções.
 
 ## Limitações (o que fica de fora de propósito)
 
@@ -237,7 +259,6 @@ controle (74%). Os não cobertos estão quase todos em `fire.console`.
 - **Reflexão**: o fire chama funções do usuário por nome, em tempo de execução
   (95 chamadas para os componentes dos testes). Isso não é acoplamento entre
   módulos da biblioteca e fica fora da contagem acima.
-- **Reexportação em `__init__.py`** (`from pkg.core import X`). No fire: 1.
 - **Caminhos e chamadas internas**: a análise de dados não usa CFG nem é
   interprocedural (trabalho futuro). Pode inventar pares que só
   existem em caminhos inviáveis (sobras previstas) e perder pares que dependem
@@ -246,9 +267,13 @@ controle (74%). Os não cobertos estão quase todos em `fire.console`.
   é atribuído a `ler`, não à função interna (ex07: 2 faltas, 2 sobras).
 - **Ordem de chamadas entre módulos**: globais podem gerar pares que
   nunca acontecem em execução.
+- **Definição por `for`, compreensão ou chamada em várias linhas**: só atribuições
+  simples e parâmetros contam como definição (fire: 4 de 7 pares de parâmetro
+  conferidos com a linha da definição errada).
+- **Escrita tomada como uso**: o primeiro uso é procurado pelo nome da variável,
+  sem distinguir leitura de escrita (fire: R4, junto com a falta de CFG).
+- **Aliasing e dados em atributos ou coleções** ... (o item novo dos exemplos)
 - **Cobertura dinâmica de parâmetro e retorno**: não implementada (trabalho futuro).
-- O DynaPyt deixa a execução ~100× mais lenta.
-- Duas execuções ao mesmo tempo atrapalham uma à outra (usam a mesma pasta `_instrumentado/`).
 
 ## Referências
 
