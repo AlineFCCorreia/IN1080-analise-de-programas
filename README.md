@@ -97,9 +97,13 @@ limite de `--timeout` segundos (padrão 7200). O resultado fica em
 ### Diagramas
 ```
 python analisador/diagram.py resultados/<pasta>.json
+python analisador/diagram_graphviz.py resultados/<pasta>.json --agrupar <pacote>
 ```
-Gera `<pasta>_controle.md` e `<pasta>_dados.md` (Mermaid): cada seta liga dois
+O primeiro gera `<pasta>_controle.md` e `<pasta>_dados.md` (Mermaid): cada seta liga dois
 módulos e tem a cor da cobertura (verde: tudo coberto; amarelo: parte; vermelho: nada).
+O segundo gera `<pasta>_controle.pdf` com o Graphviz (precisa do comando `dot`), com as
+mesmas cores, e junta num nó só os módulos do pacote indicado em `--agrupar`, como
+`fire.console` na Figura 4 do relatório.
 
 ### Como reproduzir o estudo de caso do fire
 ```
@@ -204,6 +208,7 @@ analisador/
   control_coverage.py   cobertura de controle (estático × dinâmico)
   data_coverage.py      cobertura de globais
   diagram.py            diagramas Mermaid de acoplamento e cobertura entre módulos
+  diagram_graphviz.py   diagrama de controle em PDF (Graphviz), com agrupamento de pacotes
   evaluate.py           compara tudo com os gabaritos
   utils.py
 exemplos_acoplamento/   32 exemplos revisados à mão, cada um com gabarito.json
