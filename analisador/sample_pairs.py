@@ -7,8 +7,7 @@ import random
 import sys
 from pathlib import Path
 
-QUANTOS = {"parametro": 8, "retorno": 8, "global": None}   # None = todos
-
+NUMBER = {"parametro": 7, "retorno": 7, "global": 11}
 
 def source_line(location, project):
     """'fire.core.Fire:L115' -> (arquivo, 115, texto da linha), procurando o módulo pelo prefixo mais longo."""
@@ -37,7 +36,7 @@ def main():
     lines = [f"# Amostra de pares de dados ({result.stem}, semente {args.semente})", "",
              "Veredito: **V** (verdadeiro: a definição chega ao uso por um caminho viável), "
              "**F** (falso, com a causa) ou **?** (depende de entrada).", ""]
-    for tipo, n in QUANTOS.items():
+    for tipo, n in NUMBER.items():
         pairs = sorted(tuple(d) for d in data if d[0] == tipo)
         chosen = pairs if n is None or n >= len(pairs) else sorted(random.sample(pairs, n))
         lines += [f"## {tipo} ({len(chosen)} de {len(pairs)})", ""]
