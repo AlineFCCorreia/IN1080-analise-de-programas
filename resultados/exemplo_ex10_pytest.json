@@ -1,0 +1,100 @@
+{
+ "modulos": [
+  "controle",
+  "sensores",
+  "velocidade"
+ ],
+ "controle": [
+  [
+   "controle.despachar:L23",
+   "sensores.func_a"
+  ],
+  [
+   "controle.despachar:L25",
+   "sensores.func_b"
+  ],
+  [
+   "controle.despachar:L27",
+   "velocidade.func_c"
+  ],
+  [
+   "controle.despachar:L29",
+   "velocidade.func_d"
+  ]
+ ],
+ "dados": [
+  [
+   "global",
+   "sensores.limite",
+   "sensores.func_a:L7",
+   "velocidade.func_c:L6"
+  ],
+  [
+   "global",
+   "sensores.limite",
+   "sensores.func_a:L7",
+   "velocidade.func_d:L10"
+  ],
+  [
+   "global",
+   "sensores.limite",
+   "sensores.func_b:L12",
+   "velocidade.func_c:L6"
+  ],
+  [
+   "global",
+   "sensores.limite",
+   "sensores.func_b:L12",
+   "velocidade.func_d:L10"
+  ],
+  [
+   "global",
+   "sensores.limite",
+   "sensores:L2",
+   "velocidade.func_c:L6"
+  ],
+  [
+   "global",
+   "sensores.limite",
+   "sensores:L2",
+   "velocidade.func_d:L10"
+  ]
+ ],
+ "cobertos": [
+  [
+   "controle.despachar:L23",
+   "sensores.func_a"
+  ],
+  [
+   "controle.despachar:L25",
+   "sensores.func_b"
+  ],
+  [
+   "controle.despachar:L27",
+   "velocidade.func_c"
+  ],
+  [
+   "controle.despachar:L29",
+   "velocidade.func_d"
+  ]
+ ],
+ "nao_cobertos": [],
+ "nao_achados_pelo_estatico": [],
+ "tempos": {
+  "test_controle": 2
+ },
+ "nao_terminaram": [],
+ "globais_cobertos": [
+  [
+   "sensores.limite",
+   "sensores:L2",
+   "velocidade.func_c:L6"
+  ],
+  [
+   "sensores.limite",
+   "sensores:L2",
+   "velocidade.func_d:L10"
+  ]
+ ],
+ "globais_nao_terminaram": []
+}
