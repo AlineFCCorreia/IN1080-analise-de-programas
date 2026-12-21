@@ -94,6 +94,21 @@ Cada arquivo de teste roda num processo separado, `--paralelo` por vez, com
 limite de `--timeout` segundos (padrão 7200). O resultado fica em
 `resultados/<pasta>.json`.
 
+### Rodar em outro projeto
+
+1. Instale no `.venv` as dependências do projeto (senão os testes falham na importação).
+2. Passe uma pasta que contenha só o pacote do projeto (o código e os testes), sem
+   `setup.py`, `docs/`, `examples/` etc., porque todo `.py` da pasta é tratado como
+   módulo. No fire, a pasta usada foi `..\estudo_fire`, com uma cópia só de `fire/`.
+3. Comece pela análise estática, que não executa nada e leva segundos:
+   ```
+   python analisador/control_coupling.py <pasta>
+   python analisador/data_coupling.py <pasta>
+   ```
+4. Depois rode a cobertura com `case_study.py`. Sob o DynaPyt a suíte fica bem mais
+   lenta (no fire, 2h40 para controle e 6h40 para globais, com 6 processos); em
+   projetos grandes, aumente `--timeout` e use `--paralelo`.
+
 ### Diagramas
 ```
 python analisador/diagram.py resultados/<pasta>.json
