@@ -230,6 +230,7 @@ analisador/
   diagram_graphviz.py   diagrama de controle em PDF (Graphviz), com agrupamento de pacotes
   evaluate.py           compara tudo com os gabaritos
   utils.py
+documentos/             apresentações de acompanhamento (PDF)
 exemplos_acoplamento/   32 exemplos revisados à mão, cada um com gabarito.json
 exemplos_gerados/       35 exemplos gerados (7 formas de import × 5 lugares da chamada)
 exemplos_limitacoes/    3 programas fora do oráculo: dado em coleção, em atributo e por alias
