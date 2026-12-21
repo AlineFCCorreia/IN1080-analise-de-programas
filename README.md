@@ -233,7 +233,7 @@ analisador/
 documentos/             apresentações de acompanhamento (PDF)
 exemplos_acoplamento/   32 exemplos revisados à mão, cada um com gabarito.json
 exemplos_gerados/       35 exemplos gerados (7 formas de import × 5 lugares da chamada)
-exemplos_limitacoes/    3 programas fora do oráculo: dado em coleção, em atributo e por alias
+exemplos_limitacoes/    3 programas fora do oráculo: dado em coleção, em atributo, por alias e atribuição composta
 resultados/             saídas do estudo de caso (JSON e diagramas)
 exemplo_pytest/         exemplo com suíte pytest
 exemplo_ex10_pytest/    ex10 (adaptado de Wu et al.) com testes pytest: 100% de controle, 2/6 de globais            
@@ -295,7 +295,7 @@ O ex10 com pytest está em [`resultados/exemplo_ex10_pytest.json`](resultados/ex
 com os diagramas [`_controle.md`](resultados/exemplo_ex10_pytest_controle.md) e
 [`_dados.md`](resultados/exemplo_ex10_pytest_dados.md).
 
-## Limitações (o que fica de fora de propósito)
+## Limitações (o que fica de fora)
 
 - **Métodos de objeto** (`obj.metodo()`): não inferimos o tipo de `obj`.
   No fire: 20 das 22 chamadas entre módulos perdidas (métodos de `FireTrace` e `FireTraceElement`).
@@ -322,6 +322,11 @@ com os diagramas [`_controle.md`](resultados/exemplo_ex10_pytest_controle.md) e
   muda dentro dela. Nos 3 programas de `exemplos_limitacoes/`, o par real não é
   identificado, e a leitura é ligada à linha que criou o objeto. Para ver:
   `python analisador/data_coupling.py exemplos_limitacoes/colecao`.
+  - **Atribuição composta** (`x += 1`): não é tratada como escrita. Num exemplo em C
+- **Atribuição composta** (`x += 1`): não é tratada como escrita. Num exemplo em C
+  fornecido pelo orientador, traduzido para Python, a global é incrementada com `+=`
+  antes de ser lida; a ferramenta perde esse par e liga a leitura à inicialização (`x = 0`).
+  Para ver: `python analisador/data_coupling.py exemplos_limitacoes/atribuicao_composta`.
 - **Cobertura dinâmica de parâmetro e retorno**: não implementada (trabalho futuro).
 
 ## Referências
