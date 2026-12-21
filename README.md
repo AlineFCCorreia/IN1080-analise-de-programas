@@ -45,6 +45,9 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+Opcional: o [Graphviz](https://graphviz.org/download/) (comando `dot` no PATH), usado
+apenas pelo `diagram_graphviz.py`. O resto da ferramenta não precisa dele.
+
 ## Como rodar
 
 Todos os comandos são executados a partir da raiz do repositório.
@@ -55,6 +58,7 @@ controle, dados e cobertura de globais):
 ```
 python analisador/evaluate.py
 ```
+Como executa cada exemplo sob o DynaPyt, leva cerca de 3 minutos.
 
 ### Acoplamento estático (não executa nada)
 ```
@@ -153,8 +157,8 @@ Cada exemplo fica em uma pasta própria, com os módulos Python e um
   "entrada": "controle.ciclo",
   "suite": ["ciclo()"],
   "controle": [
-    {"
-        id": "C1", 
+    {
+        "id": "C1", 
         "de": "controle.ciclo:L15", 
         "para": "velocidade.calcular",
         "coberto": true, 
@@ -194,7 +198,7 @@ Cada exemplo fica em uma pasta própria, com os módulos Python e um
 | `erro` | Par que nenhuma análise correta deve relatar (ex.: chamada interna ao mesmo módulo, em ex07 e ex13; acoplamento transitivo, em ex08). |
 | `ingenuo` | Par que uma análise ingênua relataria, mas que o critério exclui. Ex.: em ex02, `pressao_total` é usado nas linhas 3 e 5 de `velocidade.calcular`; só o primeiro uso (L3) forma par. |
 | `inviavel` | Par cujo caminho nunca é executado. Uma análise que não considera caminhos o relata. Ex.: em ex02, a condição `120.0 < 101.3` é sempre falsa, então o retorno da linha 4 nunca ocorre. |
-| `sem_ordem` | Par de global que exigiria uma ordem de chamadas que nunca ocorre. Uma análise que não considera a ordem o relata (ex05 e ex06). |
+| `sem_ordem` | Par de global que não ocorre, porque outra escrita sempre substitui o valor antes da leitura. Uma análise que não considera a ordem o relata (ex05 e ex06). |
 | `interna_opaca` | Par relatado por uma análise que trata funções internas do módulo como caixa-preta: a definição fica na linha da chamada interna, e não onde o valor é produzido (ex07: `sensores.ler:L8` em vez de `sensores._filtrar:L3`). |
 
 ## Como ler a avaliação
@@ -229,9 +233,9 @@ analisador/
 exemplos_acoplamento/   32 exemplos revisados à mão, cada um com gabarito.json
 exemplos_gerados/       35 exemplos gerados (7 formas de import × 5 lugares da chamada)
 exemplos_limitacoes/    3 programas fora do oráculo: dado em coleção, em atributo e por alias
-exemplo_pytest/         exemplo com suíte pytest
-exemplo_ex10_pytest/    ex10 (adaptado de Wu et al.) com testes pytest: 100% de controle, 2/6 de globais
 resultados/             saídas do estudo de caso (JSON e diagramas)
+exemplo_pytest/         exemplo com suíte pytest
+exemplo_ex10_pytest/    ex10 (adaptado de Wu et al.) com testes pytest: 100% de controle, 2/6 de globais            
 ```
 
 ## Resultados
@@ -255,6 +259,11 @@ de teste, 6 processos em paralelo):
 |---|---|---|---|
 | Acoplamento de controle | 90 | 67 (74%) | cerca de 2h40 |
 | Acoplamento de dados | 298 (112 parâmetro, 175 retorno, 11 global) | globais: 7 de 11 (limite inferior) | cerca de 6h40 |
+
+![Acoplamentos de controle do python-fire coloridos pela cobertura](resultados/estudo_fire_controle.png)
+
+Verde: todos os pares cobertos; amarelo: parte; vermelho: nenhum. Os 9 módulos de
+`fire.console` aparecem agrupados (nenhum dos 19 pares internos é exercitado).
 
 Os pares de controle não cobertos estão quase todos em `fire.console`. Parâmetro e
 retorno não têm cobertura dinâmica.
@@ -288,12 +297,12 @@ com os diagramas [`_controle.md`](resultados/exemplo_ex10_pytest_controle.md) e
 ## Limitações (o que fica de fora de propósito)
 
 - **Métodos de objeto** (`obj.metodo()`): não inferimos o tipo de `obj`.
-  No fire: 20 das 22 chamadas entre módulos perdidas (métodos de `FireTrace`).
+  No fire: 20 das 22 chamadas entre módulos perdidas (métodos de `FireTrace` e `FireTraceElement`).
 - **Função guardada em variável / callback** (`f = mod.g; f()`). No fire: 1.
 - **Reexportação em `__init__.py`** (`from pkg.core import X`). No fire: 1.
 - **Reflexão**: o fire chama funções do usuário por nome, em tempo de execução
   (95 chamadas para os componentes dos testes). Isso não é acoplamento entre
-  módulos da biblioteca e fica fora da contagem acima.
+  módulos da biblioteca e fica fora da contagem acima. No oráculo, o `getattr` do ex09 é um falso negativo (fora do escopo).
 - **Caminhos e chamadas internas**: a análise de dados não usa CFG nem é
   interprocedural (trabalho futuro). Pode inventar pares que só
   existem em caminhos inviáveis (sobras previstas) e perder pares que dependem
@@ -307,7 +316,11 @@ com os diagramas [`_controle.md`](resultados/exemplo_ex10_pytest_controle.md) e
   conferidos com a linha da definição errada).
 - **Escrita tomada como uso**: o primeiro uso é procurado pelo nome da variável,
   sem distinguir leitura de escrita (fire: R4, junto com a falta de CFG).
-- **Aliasing e dados em atributos ou coleções** ... (o item novo dos exemplos)
+- **Aliasing e dados em atributos ou coleções** (`estado["p"] = x`, `obj.p = x`,
+  `lista = mod.l; lista.append(x)`): a análise vê a variável global, mas não o que
+  muda dentro dela. Nos 3 programas de `exemplos_limitacoes/`, o par real não é
+  identificado, e a leitura é ligada à linha que criou o objeto. Para ver:
+  `python analisador/data_coupling.py exemplos_limitacoes/colecao`.
 - **Cobertura dinâmica de parâmetro e retorno**: não implementada (trabalho futuro).
 
 ## Referências
