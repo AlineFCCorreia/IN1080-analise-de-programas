@@ -233,7 +233,7 @@ analisador/
 documentos/             apresentações de acompanhamento (PDF)
 exemplos_acoplamento/   32 exemplos revisados à mão, cada um com gabarito.json
 exemplos_gerados/       35 exemplos gerados (7 formas de import × 5 lugares da chamada)
-exemplos_limitacoes/    3 programas fora do oráculo: dado em coleção, em atributo, por alias e atribuição composta
+exemplos_limitacoes/    4 programas fora do oráculo: dado em coleção, em atributo, por alias e atribuição composta
 resultados/             saídas do estudo de caso (JSON e diagramas)
 exemplo_pytest/         exemplo com suíte pytest
 exemplo_ex10_pytest/    ex10 (adaptado de Wu et al.) com testes pytest: 100% de controle, 2/6 de globais            
@@ -319,10 +319,8 @@ com os diagramas [`_controle.md`](resultados/exemplo_ex10_pytest_controle.md) e
   sem distinguir leitura de escrita (fire: R4, junto com a falta de CFG).
 - **Aliasing e dados em atributos ou coleções** (`estado["p"] = x`, `obj.p = x`,
   `lista = mod.l; lista.append(x)`): a análise vê a variável global, mas não o que
-  muda dentro dela. Nos 3 programas de `exemplos_limitacoes/`, o par real não é
-  identificado, e a leitura é ligada à linha que criou o objeto. Para ver:
+  muda dentro dela. Nos 3 programas de aliasing de `exemplos_limitacoes/` (`colecao`, `atributo` e `alias`), o par real não é identificado, e a leitura é ligada à linha que criou o objeto. Para ver:
   `python analisador/data_coupling.py exemplos_limitacoes/colecao`.
-  - **Atribuição composta** (`x += 1`): não é tratada como escrita. Num exemplo em C
 - **Atribuição composta** (`x += 1`): não é tratada como escrita. Num exemplo em C
   fornecido pelo orientador, traduzido para Python, a global é incrementada com `+=`
   antes de ser lida; a ferramenta perde esse par e liga a leitura à inicialização (`x = 0`).
