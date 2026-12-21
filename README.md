@@ -270,6 +270,21 @@ Os 4 pares não cobertos estão em módulos testados por esses arquivos:
 - `trace.CALLED_CALLABLE` lida em `core._CallAndUpdateTrace:L697`, no ramo de
   objetos chamáveis que não são classes nem funções.
 
+Arquivos do estudo de caso:
+- [`resultados/estudo_fire.json`](resultados/estudo_fire.json): pares de controle e de
+  dados encontrados pela análise estática, pares de controle e de globais cobertos,
+  chamadas que ocorreram na execução e a análise estática não achou, e o tempo de cada
+  arquivo de teste;
+- [`resultados/estudo_fire_controle.md`](resultados/estudo_fire_controle.md) e
+  [`resultados/estudo_fire_dados.md`](resultados/estudo_fire_dados.md): diagramas de
+  controle e de dados, coloridos pela cobertura;
+- [`resultados/estudo_fire_amostra.md`](resultados/estudo_fire_amostra.md): os 25 pares
+  de dados sorteados e conferidos à mão, com o veredito e a causa de cada um.
+
+O ex10 com pytest está em [`resultados/exemplo_ex10_pytest.json`](resultados/exemplo_ex10_pytest.json),
+com os diagramas [`_controle.md`](resultados/exemplo_ex10_pytest_controle.md) e
+[`_dados.md`](resultados/exemplo_ex10_pytest_dados.md).
+
 ## Limitações (o que fica de fora de propósito)
 
 - **Métodos de objeto** (`obj.metodo()`): não inferimos o tipo de `obj`.
