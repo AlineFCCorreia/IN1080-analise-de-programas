@@ -10,6 +10,11 @@ Esta ferramenta identifica os **acoplamentos entre módulos** de um programa Pyt
 e mede **quais deles são exercitados pelos testes**, conforme o objetivo 6.4.4.d
 da DO-178C (cobertura de acoplamento de controle e de dados).
 
+## Apresentação
+
+- [Slides da apresentação final (PDF)](documentos/Acoplamento%20entre%20m%C3%B3dulos%20Python_apresenta%C3%A7%C3%A3o%20final.pdf)
+- [Protótipo interativo do plugin (ex10)](https://alinefccorreia.github.io/IN1080-analise-de-programas/documentos/plugin_ex10.html): mostra no código os acoplamentos encontrados e quais os testes cobriram
+
 ## Funcionalidades
 
 | Análise | Definição | Técnica |
@@ -230,7 +235,7 @@ analisador/
   diagram_graphviz.py   diagrama de controle em PDF (Graphviz), com agrupamento de pacotes
   evaluate.py           compara tudo com os gabaritos
   utils.py
-documentos/             apresentações de acompanhamento (PDF)
+documentos/             apresentações de acompanhamento e final (PDF) e protótipo do plugin (HTML)
 exemplos_acoplamento/   32 exemplos revisados à mão, cada um com gabarito.json
 exemplos_gerados/       35 exemplos gerados (7 formas de import × 5 lugares da chamada)
 exemplos_limitacoes/    4 programas fora do oráculo: dado em coleção, em atributo, por alias e atribuição composta
