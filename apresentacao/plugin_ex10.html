@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Plugin de acoplamento: ex10</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:24px/1.35 "Segoe UI",Roboto,Arial,sans-serif;color:#2B2B2B;background:#FCFCFB;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;background:#EDEDEB;padding:8px 12px;border-bottom:1px solid #DDD}
+.tab{padding:6px 16px;border-radius:6px;cursor:pointer;font-family:Consolas,"Courier New",monospace}
+.tab.on{background:#fff;box-shadow:0 1px 2px #0002}
+.run{margin-left:auto;background:#DB1E2F;color:#fff;border:0;border-radius:6px;padding:8px 18px;font:inherit;cursor:pointer}
+.run:disabled{background:#999}
+.main{flex:1;display:flex;min-height:0}
+.code{flex:1.2;overflow:hidden;background:#fff;border-right:1px solid #DDD;display:flex;flex-direction:column}
+.pane{flex:1;overflow:hidden;padding:6px 0;min-height:0}
+.ph{padding:4px 14px;background:#F6F6F4;font-size:22px;border-bottom:1px solid #EEE}
+.arrow{padding:6px 14px;color:#444;background:#FAFAF8;border-top:1px solid #EEE;border-bottom:1px solid #EEE;font-size:22px}
+.arrow code{font-family:Consolas,"Courier New",monospace;color:#1F4E79;background:#EEF1F4;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.ln{display:flex;font-family:Consolas,"Courier New",monospace;font-size:24px;line-height:36px;white-space:pre}
+.ln.k{cursor:pointer}.ln.sel{background:#FFF3D6}
+.g{width:40px;flex-shrink:0;text-align:center}.n{width:48px;flex-shrink:0;text-align:right;color:#AAA;padding-right:14px}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-top:10px}
+.bd{display:inline-block;width:28px;height:28px;border-radius:50%;margin-top:4px;color:#fff;font:700 17px/28px "Segoe UI",Arial,sans-serif;text-align:center}
+.g{width:48px!important}
+.side{flex:1;padding:14px 20px;overflow:hidden}
+.side h3{margin:4px 0 6px;font-size:24px}
+.pr{display:flex;gap:10px;align-items:center;padding:2px 6px;border-radius:6px;cursor:pointer;font-size:22px}
+.pr:hover,.pr.on{background:#FFF3D6}.pr .dot{margin:0;flex-shrink:0}.pr .s{margin-left:auto}
+.c{color:#2E7D32;font-weight:600}.u{color:#C62828;font-weight:600}.m{color:#777}.mono{font-family:Consolas,"Courier New",monospace}
+.foot{padding:8px 14px;background:#EDEDEB;border-top:1px solid #DDD;display:flex;gap:28px;flex-wrap:wrap}
+.leg{display:flex;gap:18px;padding:6px 14px;background:#F6F6F4;border-bottom:1px solid #DDD;font-size:22px;color:#555}
+.leg .dot{margin:0 6px 0 0;vertical-align:-1px}
+.back{cursor:pointer;color:#555;font-size:22px}
+</style></head><body>
+<div class="bar" id="tabs"></div>
+<div class="leg"><span><span class="dot" style="background:#A8A8A8"></span>encontrado (estático)</span><span><span class="dot" style="background:#2E7D32"></span>coberto</span><span><span class="dot" style="background:#E0A800"></span>parte coberta</span><span><span class="dot" style="background:#C62828"></span>não coberto</span><span style="margin-left:18px;color:#999">|</span><span><b>E</b> escreve</span><span><b>L</b> lê</span><span><b>→</b> chama</span><span><b>←</b> é chamada</span></div>
+<div class="main"><div class="code" id="code"></div><div class="side" id="side"></div></div>
+<div class="foot" id="foot"></div>
+<script>
+const AUTO=false;
+const F={
+controle:{s:15,t:`import importlib
+
+import sensores
+import velocidade
+
+
+def despachar(cmd):
+    if cmd == 1:
+        sensores.func_a()
+    elif cmd == 2:
+        sensores.func_b()
+    elif cmd == 3:
+        velocidade.func_c()
+    else:
+        velocidade.func_d()
+
+
+def ciclo(c1, c2):
+    despachar(c1)
+    despachar(c2)`},
+sensores:{s:1,t:`# Componente: sensores (escritor e dono da global)
+limite = 100
+
+
+def func_a():
+    global limite
+    limite = 50
+
+
+def func_b():
+    global limite
+    limite = 80`},
+velocidade:{s:1,t:`# Componente: velocidade (leitor)
+import sensores
+
+
+def func_c():
+    print(sensores.limite + 1)
+
+
+def func_d():
+    print(sensores.limite * 2)`}};
+// pares: [tipo, arquivo origem, linha, arquivo destino, linha, coberto, legenda]
+const P=[
+["Controle","controle",23,"sensores",5,1,"chama func_a"],
+["Controle","controle",25,"sensores",10,1,"chama func_b"],
+["Controle","controle",27,"velocidade",5,1,"chama func_c"],
+["Controle","controle",29,"velocidade",9,1,"chama func_d"],
+["Dados","sensores",2,"velocidade",6,1,"escreve limite → lê"],
+["Dados","sensores",2,"velocidade",10,1,"escreve limite → lê"],
+["Dados","sensores",7,"velocidade",6,0,"escreve limite → lê"],
+["Dados","sensores",7,"velocidade",10,0,"escreve limite → lê"],
+["Dados","sensores",12,"velocidade",6,0,"escreve limite → lê"],
+["Dados","sensores",12,"velocidade",10,0,"escreve limite → lê"]];
+let file="controle",line=null,pair=null,ran=false,busy=false,stat=false,sbusy=false;
+const COL=c=>!ran?"#A8A8A8":c?"#2E7D32":"#C62828";
+function ends(f,l){return P.map((p,i)=>i).filter(i=>(P[i][1]==f&&P[i][2]==l)||(P[i][3]==f&&P[i][4]==l))}
+function role(f,l){const r=new Set();P.forEach(p=>{if(p[1]==f&&p[2]==l)r.add(p[0]=="Dados"?"E":"→");if(p[3]==f&&p[4]==l)r.add(p[0]=="Dados"?"L":"←")});return[...r].join("")}
+function mark(f,l){if(!stat)return null;const ix=ends(f,l);if(!ix.length)return null;if(!ran)return"#A8A8A8";const n=ix.filter(i=>P[i][5]).length;return n==ix.length?"#2E7D32":n?"#E0A800":"#C62828"}
+function st(c){return !ran?'<span class="m">não medido</span>':c?'<span class="c">coberto</span>':'<span class="u">não coberto</span>'}
+function lines(f,hl,win){const L=F[f].t.split("\n"),s=F[f].s;let a=0,b=L.length;
+ if(win){a=Math.max(0,hl-s-3);b=Math.min(L.length,a+7)}
+ return L.slice(a,b).map((x,j)=>{const n=s+a+j,c=mark(f,n),hit=Array.isArray(hl)?hl.includes(n):hl==n;
+  return `<div class="ln${c&&!win?" k":""}${hit?" sel":""}" ${c&&!win?`onclick="pickLine(${n})"`:""}><span class="g">${c?`<span class="bd" style="background:${c}">${role(f,n)}</span>`:""}</span><span class="n">${n}</span>${x.replace(/</g,"&lt;")||" "}</div>`}).join("")}
+function src(f,l){return F[f].t.split("\n")[l-F[f].s].trim().replace(/</g,"&lt;")}
+function pr(i){const p=P[i];return `<div class="pr${pair==i?" on":""}" onclick="pickPair(${i})"><span class="dot" style="background:${COL(p[5])}"></span><span class="mono">${p[1]}:${p[2]} → ${p[3]}:${p[4]}</span><span class="s">${st(p[5])}</span></div>`}
+function draw(){
+ tabs.innerHTML=Object.keys(F).map(k=>`<span class="tab${k==file&&pair==null?" on":""}" onclick="go('${k}')">${k}.py</span>`).join("")+`<button class="run" style="background:${stat?"#666":"#DB1E2F"}" onclick="stc()" ${sbusy||busy?"disabled":""}>${sbusy?"Analisando…":stat?"↺ Análise estática":"▶ Análise estática"}</button><button class="run" style="margin-left:0" id="rb" onclick="run()" ${busy||!stat?"disabled":""}>${busy?"Rodando testes…":ran?"↺ Rodar de novo":"▶ Rodar testes (DynaPyt)"}</button>`;
+ if(pair!=null){const p=P[pair];
+  code.innerHTML=`<div class="ph">origem: <b class="mono">${p[1]}.py:${p[2]}</b></div><div class="pane">${lines(p[1],p[2],1)}</div><div class="arrow">${p[0]=="Controle"?"chama":"escreve"} <code>${src(p[1],p[2])}</code> → ${p[0]=="Controle"?"entra em":"lê em"} <code>${src(p[3],p[4])}</code><br><b style="color:${COL(p[5])}">${ran?(p[5]?"coberto":"não coberto"):"não medido"}</b></div><div class="ph">destino: <b class="mono">${p[3]}.py:${p[4]}</b></div><div class="pane">${lines(p[3],p[4],1)}</div>`;
+ }else code.innerHTML=`<div class="pane">${lines(file,line,0)}</div>`;
+ let ix=line!=null&&pair==null?ends(file,line):null;
+ if(!stat){side.innerHTML=`<h3>Acoplamentos</h3><p class="m">Nenhuma análise feita.<br>Clique em <b>Análise estática</b> para encontrar os pares.</p>`;foot.innerHTML=`<span class="m">Sem análise</span>`;return}
+ side.innerHTML=(ix?`<div class="back" onclick="pickLine(null)">← todos os pares</div><h3>Pares de <span class="mono">${file}.py:${line}</span></h3>`+ix.map(pr).join(""):
+  (pair!=null?`<div class="back" onclick="pickPair(null)">← todos os pares</div>`:"")+`<h3>Controle (${ran?"4/4":"4 pares"})</h3>`+[0,1,2,3].map(pr).join("")+`<h3>Dados: global <span class="mono">limite</span> (${ran?"2/6":"6 pares"})</h3>`+[4,5,6,7,8,9].map(pr).join(""));
+ foot.innerHTML=ran?`<span>Controle: <span class="c">4/4 cobertos</span></span><span>Globais: <span class="u">2/6 cobertos</span></span>`:`<span>Estático: 4 pares de controle, 6 de dados (global <span class="mono">limite</span>)</span>`;}
+function go(f){file=f;line=null;pair=null;draw()}
+function pickLine(n){pair=null;line=n;draw()}
+function pickPair(i){pair=i;if(i!=null){file=P[i][1];line=null}draw()}
+function stc(){stat=false;ran=false;sbusy=true;line=null;pair=null;draw();setTimeout(()=>{sbusy=false;stat=true;draw()},800)}
+function run(){ran=false;busy=true;draw();setTimeout(()=>{busy=false;ran=true;draw()},1500)}
+function tour(){[[0,()=>{stat=false;ran=false;busy=false;file="controle";line=null;pair=null;draw()}],[2000,()=>{sbusy=true;draw()}],[3000,()=>{sbusy=false;stat=true;draw()}],[5500,()=>{busy=true;draw()}],[7000,()=>{busy=false;ran=true;draw()}],[9500,()=>pickPair(6)],[14000,()=>pickPair(4)],[18000,()=>pickPair(0)],[22000,()=>pickPair(null)],[25000,tour]].forEach(([t,f])=>setTimeout(f,t))}
+draw();
+if(AUTO){if(matchMedia("(prefers-reduced-motion: reduce)").matches){stat=true;ran=true;pickPair(6)}else tour()}
+</script></body></html>
